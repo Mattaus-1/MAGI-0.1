@@ -1,0 +1,13 @@
+# Local upstream checkout and working previews (published sources are in theme/).
+/sddm-magi-Evangelion/
+/previas/
+/session-loader/
+/instalar-carregamento-hyprland.py
+
+__pycache__/
+*.py[cod]
+.env
+.env.*
+core
+core.*
+.DS_Store
