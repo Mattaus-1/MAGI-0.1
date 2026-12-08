@@ -1,6 +1,8 @@
 #!/usr/bin/python3
 """Cover Hyprland startup until wallpaper, bar, portals and XWayland respond."""
 import argparse
+from concurrent.futures import ThreadPoolExecutor, as_completed
+import shutil
 import configparser
 import fcntl
 import json
@@ -22,6 +24,7 @@ os.environ['PATH'] = str(HOME_DIR / '.local/bin') + ':' + os.environ.get('PATH',
 class Events(QObject):
     progress = pyqtSignal(str, float)
     done = pyqtSignal()
+    failed = pyqtSignal(str)
 
 class Startup:
     def __init__(self, events, log):
@@ -82,86 +85,225 @@ class Startup:
             return bool(outputs) and all(any(layer.get('namespace') == 'waybar' for entries in output.get('levels', {}).values() for layer in entries) for output in outputs.values())
         except (ValueError, AttributeError, TypeError): return False
 
+    def clients(self):
+        result = self.run(['hyprctl', '-j', 'clients'], timeout=1)
+        try: return json.loads(result.stdout) if result and result.returncode == 0 else []
+        except (ValueError, TypeError): return []
+
+    def terminal_ready(self):
+        # Reuse Kitty's default single-instance group used by SUPER+Return.
+        # This installed Kitty lacks --start-as=hidden; a silent special workspace
+        # keeps its first window out of the desktop without changing bindings.
+        if self.running('kitty'): return True
+        try:
+            subprocess.Popen(['kitty', '--single-instance', '--class', 'magi-kitty-warmup'],
+                stdin=subprocess.DEVNULL, stdout=self.log, stderr=self.log,
+                start_new_session=True)
+        except OSError: return False
+        if not self.wait(lambda: any(c.get('class') == 'magi-kitty-warmup' for c in self.clients()), 7): return False
+        # The installed window rule places it silently from the first frame.
+        # Verify that condition rather than accepting any mapped terminal.
+        result = self.run(['hyprctl', 'dispatch',
+            'hl.dsp.window.move({workspace="special:magi-warmup", '
+            'window="class:^(magi-kitty-warmup)$", follow=false})'])
+        if result is None or 'error' in result.stdout.lower():
+            self.run(['hyprctl', 'dispatch', 'movetoworkspacesilent',
+                      'special:magi-warmup,class:^(magi-kitty-warmup)$'])
+        return self.wait(lambda: any(c.get('class') == 'magi-kitty-warmup'
+            and c.get('workspace', {}).get('name') == 'special:magi-warmup'
+            for c in self.clients()), 2)
+
+    def chrome_ready(self):
+        chrome = shutil.which('google-chrome-stable')
+        if not chrome: return False
+        profile = HOME_DIR / '.config/google-chrome'
+        def responsive():
+            # Check the real default-profile IPC socket, not an unrelated Chrome PID.
+            try:
+                # The lock identifies the default-profile browser, while the
+                # socket must already be bound. Do not send malformed IPC probes.
+                pid = int((profile / 'SingletonLock').readlink().name.rsplit('-', 1)[1])
+                command = (Path('/proc') / str(pid) / 'cmdline').read_bytes().split(b'\0')
+                return ((profile / 'SingletonSocket').is_socket()
+                        and command and b'chrome' in command[0]
+                        and not any(part.startswith(b'--type=') for part in command))
+            except (OSError, ValueError, IndexError): return False
+        if responsive(): return True
+        try:
+            # Chromium's keep-alive switch preserves the warmed browser without
+            # opening a window even when no background extensions are installed.
+            subprocess.Popen([chrome, '--ozone-platform=x11', '--no-startup-window',
+                '--keep-alive-for-test'], stdin=subprocess.DEVNULL,
+                stdout=self.log, stderr=self.log, start_new_session=True)
+        except OSError: return False
+        return self.wait(responsive, 10)
+
+    def prepare_wallpaper(self):
+        path = self.wallpaper_path()
+        if path is None or not self.wait(self.wallpaper_ready, 5): return False
+        if not self.wallpaper_ready(path):
+            self.run(['swww', 'img', str(path), '--transition-type', 'none'], timeout=5)
+        return self.wait(lambda: self.wallpaper_ready(path), 2)
+
+    def portal_ready(self):
+        result = self.run(['gdbus', 'call', '--session', '--dest',
+            'org.freedesktop.portal.Desktop', '--object-path',
+            '/org/freedesktop/portal/desktop', '--method',
+            'org.freedesktop.DBus.Peer.Ping'], timeout=5)
+        return result is not None and result.returncode == 0
+
+    def xwayland_ready(self):
+        if not os.environ.get('DISPLAY'): return False
+        result = self.run(['xdpyinfo'], timeout=4)
+        return result is not None and result.returncode == 0
+
     def initialize(self):
         try:
-            self.report('CONECTANDO SERVIÇOS DA SESSÃO', 0.10)
+            self.report('CONECTANDO SERVIÇOS DA SESSÃO', 0.04)
             variables = [key for key in ('WAYLAND_DISPLAY', 'DISPLAY', 'XDG_CURRENT_DESKTOP', 'XDG_SESSION_TYPE', 'HYPRLAND_INSTANCE_SIGNATURE') if key in os.environ]
             self.run(['dbus-update-activation-environment', '--systemd'] + variables)
             self.run(['systemctl', '--user', 'start', '--no-block', 'hyprpolkitagent.service', 'xdg-desktop-portal.service'])
             self.spawn(['swww-daemon'], 'swww-daemon')
             for command in ('hypridle', 'waybar', 'swaync'):
                 self.spawn([command], command)
-            self.report('RESTAURANDO WALLPAPER', 0.35)
-            path = self.wallpaper_path()
-            if self.wait(self.wallpaper_ready, 5) and path is not None:
-                if not self.wallpaper_ready(path):
-                    self.run(['swww', 'img', str(path), '--transition-type', 'none'], timeout=5)
-                if not self.wait(lambda: self.wallpaper_ready(path), 2): self.warnings.append('Wallpaper não confirmou prontidão')
-            else:
-                self.warnings.append('Wallpaper ausente ou daemon indisponível')
-            self.report('PREPARANDO BARRA E APLICATIVOS', 0.65)
-            if not self.wait(self.bar_ready, 5): self.warnings.append('Waybar não confirmou prontidão')
-            # Activate portals and the XWayland display used by Chrome before exposing the desktop.
-            result = self.run(['gdbus', 'call', '--session', '--dest', 'org.freedesktop.portal.Desktop', '--object-path', '/org/freedesktop/portal/desktop', '--method', 'org.freedesktop.DBus.Peer.Ping'], timeout=4)
-            if result is None or result.returncode != 0: self.warnings.append('Portal indisponível')
-            if os.environ.get('DISPLAY'):
-                result = self.run(['xdpyinfo'], timeout=3)
-                if result is None or result.returncode != 0: self.warnings.append('XWayland indisponível')
-            self.report('SESSÃO PRONTA' if not self.warnings else 'CONTINUANDO COM AVISOS', 1.0)
+            tasks = {
+                'WALLPAPER': self.prepare_wallpaper,
+                'BARRA': lambda: self.wait(self.bar_ready, 6),
+                'PORTAL': self.portal_ready,
+                'TERMINAL': self.terminal_ready,
+                # Chrome uses the same X11 backend as the existing launcher.
+                'CHROME': lambda: self.xwayland_ready() and self.chrome_ready(),
+                'NOTIFICAÇÕES': lambda: self.wait(lambda: self.running('swaync'), 5),
+                'AGENTE DE AUTENTICAÇÃO': lambda: self.wait(lambda: self.running('hyprpolkitagent'), 5),
+            }
+            completed = 0
+            with ThreadPoolExecutor(max_workers=len(tasks)) as executor:
+                pending = {executor.submit(check): name for name, check in tasks.items()}
+                for future in as_completed(pending):
+                    name = pending[future]
+                    try: ready = bool(future.result())
+                    except Exception as error:
+                        ready = False
+                        print(f'{name}: {error}', file=self.log, flush=True)
+                    if ready: completed += 1
+                    else: self.warnings.append(name + ' não confirmou prontidão')
+                    self.report(name + (' PRONTO' if ready else ' PENDENTE'),
+                                .04 + .90 * completed / len(tasks))
         except Exception as error:
             self.warnings.append(str(error))
         finally:
             for warning in self.warnings: print('AVISO:', warning, file=self.log, flush=True)
-            self.events.done.emit()
+            # Never claim 100% if a required component failed its readiness check.
+            if self.warnings:
+                self.report('FALHA NA PREPARAÇÃO · ESC PARA CONTINUAR', .94)
+                self.events.failed.emit('; '.join(self.warnings))
+            else:
+                self.report('SESSÃO E APLICATIVOS PRONTOS', 1.0)
+                self.events.done.emit()
 
 
 def main():
     parser = argparse.ArgumentParser()
     parser.add_argument('--preview', action='store_true', help='Show animation without starting or changing services')
     parser.add_argument('--screenshot')
+    parser.add_argument('--prepare-only', action='store_true', help='Prepare session/apps without covering the desktop')
     args = parser.parse_args()
     lock = open(RUNTIME / 'magi-session-loader.lock', 'w')
     try: fcntl.flock(lock, fcntl.LOCK_EX | fcntl.LOCK_NB)
     except BlockingIOError: return 0
+    if args.prepare_only:
+        from PyQt6.QtCore import QCoreApplication
+        app = QCoreApplication(sys.argv[:1])
+        events = Events()
+        events.progress.connect(lambda message, value: print(f'{value:.0%} {message}', flush=True))
+        events.done.connect(app.quit)
+        events.failed.connect(app.quit)
+        with open(RUNTIME / 'magi-session-start.log', 'w', buffering=1) as log:
+            startup = Startup(events, log)
+            QTimer.singleShot(0, lambda: threading.Thread(target=startup.initialize, daemon=True).start())
+            app.exec()
+            return int(bool(startup.warnings))
     app = QGuiApplication(sys.argv[:1])
     app.setDesktopFileName('magi-session-loader')
     events = Events()
     windows = []
-    screens = app.screens() if not args.screenshot else app.screens()[:1]
-    for screen in screens:
+    skipped = [False]
+    def skip_cover():
+        skipped[0] = True
+        for window in windows: window.hide()
+        if any(window.rootObject().property('failureText') for window in windows): app.quit()
+    events.done.connect(lambda: app.quit() if skipped[0] else None)
+    events.failed.connect(lambda message: app.quit() if skipped[0] else None)
+    # Wayland compositors choose output placement; title-specific Hyprland
+    # rules complement setScreen instead of placing both windows on the focus output.
+    latest = ["CONECTANDO SERVIÇOS DA SESSÃO", 0.0]
+    completed_screens = set()
+    started_ms = time.time() * 1000
+    def finish_screen(view):
+        completed_screens.add(view.screen().name())
+        if windows and all(w.screen().name() in completed_screens for w in windows):
+            app.quit()
+    def add_screen(screen):
+        if any(w.screen() == screen for w in windows): return
         view = QQuickView()
         view.setScreen(screen)
-        view.setTitle('MAGI Session Loader')
-        view.setFlags(Qt.WindowType.Window | Qt.WindowType.FramelessWindowHint)
+        view.setTitle('MAGI Session Loader / ' + screen.name())
+        view.setFlags(Qt.WindowType.Window | Qt.WindowType.FramelessWindowHint | Qt.WindowType.WindowStaysOnTopHint)
         view.setResizeMode(QQuickView.ResizeMode.SizeRootObjectToView)
         view.setSource(QUrl.fromLocalFile(str(BASE / 'Loader.qml')))
-        if view.status() == QQuickView.Status.Error: return 1
+        if view.status() == QQuickView.Status.Error:
+            raise RuntimeError('Falha ao abrir carregador em ' + screen.name())
+        view.rootObject().setProperty('started', started_ms)
+        view.rootObject().setProperty('statusText', latest[0])
+        view.rootObject().setProperty('progress', latest[1])
+        view.rootObject().skipRequested.connect(skip_cover)
+        view.rootObject().recoveryFinished.connect(lambda view=view: finish_screen(view))
+        windows.append(view)
         if args.screenshot:
             view.resize(1920, 1080)
             view.show()
         else:
+            view.setGeometry(screen.geometry())
             view.showFullScreen()
-        view.rootObject().skipRequested.connect(lambda: [window.hide() for window in windows])
-        windows.append(view)
+    def remove_screen(screen):
+        for view in list(windows):
+            if view.screen() == screen:
+                windows.remove(view)
+                view.hide()
+                view.deleteLater()
+    for screen in (app.screens()[:1] if args.screenshot else app.screens()):
+        add_screen(screen)
+    if not args.screenshot:
+        app.screenAdded.connect(add_screen)
+        app.screenRemoved.connect(remove_screen)
     def update(message, progress):
+        latest[:] = [message, progress]
         for view in windows:
             view.rootObject().setProperty('statusText', message)
             view.rootObject().setProperty('progress', progress)
     events.progress.connect(update)
-    events.done.connect(lambda: QTimer.singleShot(200, app.quit))
+    def show_failure(message):
+        if skipped[0]:
+            app.quit()
+            return
+        for view in windows:
+            view.rootObject().setProperty('failureText', message)
+    events.failed.connect(show_failure)
+    # Only expose the desktop after the visual recovery also reaches 100%.
+    # Startup reports 1.0 in its finally block, including degraded startup.
     app.setQuitOnLastWindowClosed(False)
-    log = open(RUNTIME / 'magi-session-start.log', 'w', buffering=1)
+    log = open(RUNTIME / ('magi-session-preview.log' if args.preview or args.screenshot else 'magi-session-start.log'), 'w', buffering=1)
     if args.preview or args.screenshot:
         for delay, text, value in [(300, 'CONECTANDO SERVIÇOS DA SESSÃO', .15), (900, 'RESTAURANDO WALLPAPER', .4), (1700, 'PREPARANDO BARRA E APLICATIVOS', .75), (2800, 'SESSÃO PRONTA', 1.0)]:
             QTimer.singleShot(delay, lambda text=text, value=value: update(text, value))
         if args.screenshot:
-            QTimer.singleShot(1900, lambda: windows[0].grabWindow().save(args.screenshot))
-        QTimer.singleShot(3200, app.quit)
+            QTimer.singleShot(3500, lambda: windows[0].grabWindow().save(args.screenshot))
+        QTimer.singleShot(10000, app.quit)
     else:
         startup = Startup(events, log)
         QTimer.singleShot(120, lambda: threading.Thread(target=startup.initialize, daemon=True).start())
-    # A failed dependency must never trap the user behind a loading screen.
-    QTimer.singleShot(25000, app.quit)
+    # A timeout is explicit and never reports a false successful 100%.
+    QTimer.singleShot(25000, lambda: show_failure('TEMPO LIMITE · ESC PARA CONTINUAR') if any(not w.rootObject().property('completionSent') for w in windows) else None)
     return app.exec()
 
 if __name__ == '__main__':

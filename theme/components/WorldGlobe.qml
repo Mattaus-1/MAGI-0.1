@@ -6,7 +6,7 @@ Item {
     id: root
     objectName: "worldGlobe"
     property real scaleF: 1.0
-    property color accentColor: "#ffdf00"
+    property color accentColor: "#FF9900"
     property string fontFamily: "monospace"
     property bool animationsRunning: true
     property real rotationAngle: 0.45
@@ -71,12 +71,12 @@ Item {
                 }
             }
             var gradient = c.createRadialGradient(cx-radius*.4, cy-radius*.5, 0, cx, cy, radius)
-            gradient.addColorStop(0, "#101608"); gradient.addColorStop(1, "#010200")
+            gradient.addColorStop(0, "#000000"); gradient.addColorStop(1, "#000000")
             c.fillStyle = gradient
             c.beginPath(); c.arc(cx, cy, radius, 0, Math.PI*2); c.fill()
             c.save()
             c.beginPath(); c.arc(cx, cy, radius, 0, Math.PI*2); c.clip()
-            c.strokeStyle = "#3b4320"
+            c.strokeStyle = "#663300"
             c.lineWidth = Math.max(0.7, root.scaleF * 0.7)
             for (var lat = -60; lat <= 60; lat += 30) {
                 var parallel = []
@@ -97,7 +97,7 @@ Item {
                     if (point.z < 0) allFront = false
                 }
                 segmentPath(projected)
-                if (allFront) { c.closePath(); c.fillStyle = "#23290d"; c.fill() }
+                if (allFront) { c.closePath(); c.fillStyle = "#331900"; c.fill() }
                 c.stroke()
             }
             c.restore()
@@ -131,7 +131,7 @@ Item {
         width: parent.width
         text: "VIEW CENTER  15° N / " + Math.abs(Math.round(((360 - root.rotationAngle*180/Math.PI + 180)%360)-180)) + "° " + ((((360-root.rotationAngle*180/Math.PI+180)%360)-180) < 0 ? "W" : "E")
         horizontalAlignment: Text.AlignHCenter
-        color: "#a59c54"
+        color: "#CC7700"
         font.family: root.fontFamily
         font.pixelSize: 10 * root.scaleF
         renderType: Text.NativeRendering

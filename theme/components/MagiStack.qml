@@ -5,11 +5,11 @@ Column {
     spacing: 18 * scaleF
     property real scaleF: 1.0
     property bool animationsRunning: true
-    readonly property color gold: "#ffdf00"
-    readonly property color goldDim: "#b3ffdf00"
-    readonly property color goldText: "#ffffdf00"
-    readonly property color cyan: "#38a8ff"
-    readonly property color dim: "#c4b352"
+    readonly property color gold: "#FF9900"
+    readonly property color goldDim: "#B3FF9900"
+    readonly property color goldText: "#FFFF9900"
+    readonly property color cyan: "#FF6600"
+    readonly property color dim: "#CC7700"
 
     FontLoader { id: monoFont; source: "../assets/fonts/ShareTechMono-Regular.ttf" }
     readonly property string monoName: monoFont.name
@@ -93,7 +93,7 @@ Column {
     Rectangle {
         width: 240 * root.scaleF
         height: syncTitle.height + 58 * root.scaleF + 12 * root.scaleF
-        color: "#d6050504"
+        color: "#000000"
         border.color: root.goldDim
         border.width: 1
 
@@ -129,7 +129,7 @@ Column {
                     anchors.bottom: parent.bottom
                     width: parent.width
                     height: 1
-                    color: "#80ffdf00"
+                    color: "#80CC7700"
                 }
             }
 
@@ -153,9 +153,9 @@ Column {
 
                             gradient: Gradient {
                                 orientation: Gradient.Vertical
-                                GradientStop { position: 0.0; color: "#8fd0ff" }
-                                GradientStop { position: 0.3; color: "#2e97e8" }
-                                GradientStop { position: 1.0; color: "#0d2c4d" }
+                                GradientStop { position: 0.0; color: "#FF9900" }
+                                GradientStop { position: 0.3; color: "#CC7700" }
+                                GradientStop { position: 1.0; color: "#331900" }
                             }
 
                             Behavior on height {

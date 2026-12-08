@@ -22,3 +22,13 @@ Made with Natural Earth. Os contornos foram derivados de `ne_110m_land`, simplif
 Evangelion, NERV, MAGI e SEELE pertencem aos seus respectivos titulares. O emblema BlackArch foi recriado em caracteres a partir de uma referência fornecida durante o desenvolvimento. BlackArch Linux e suas marcas pertencem aos respectivos titulares.
 
 Este projeto de personalização não é afiliado nem endossado por esses projetos ou titulares. As referências visuais e marcas não são apresentadas como propriedade dos autores do Projeto Magi.
+
+## Referência da sequência de alerta
+
+A composição de perigo e a hierarquia dos painéis também usam como referência visual o vídeo [All Evangelion UI / GUI Scenes (+EOE): [Breakcore EDITION] v.2](https://www.youtube.com/watch?v=k0oQr7ZVtBQ), do canal sudoStef. A implementação do tema usa geometria e animações próprias em QML; não inclui trechos de vídeo nem áudio dessa referência.
+
+## Referência da abertura
+
+A abertura foi redesenhada em QML e Canvas a partir dos traçados verticais e da grade deformada observados em 0:09–0:10 de [Evangelion UI, Sound Designed](https://www.youtube.com/watch?v=brpKGTnkVdI), do canal Yuta Endo 遠藤ユウタ. Não inclui vídeo nem áudio dessa referência. Os sinais são uma animação decorativa.
+
+A mistura ampla das curvas também usa como referência visual o trecho 0:11–0:13 de [Todas (ou quase todas) as interfaces de Neon Genesis Evangelion](https://www.youtube.com/watch?v=Foh4Bkz9J-8), do canal ygbarelli. A geometria é gerada localmente, sem trechos de vídeo incorporados.

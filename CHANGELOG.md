@@ -1,5 +1,70 @@
 # Histórico
 
+## MAGI 0.1 — 2026-12-08
+
+- Abertura pré-renderizada em 1440×1080, H.264 a 30 fps, preservando as ondas e a mistura procedural original; decodificador liberado ao abrir o login. Renderizador original mantido como alternativa se o módulo multimídia falhar.
+- Teste com o greeter real em dois monitores Full HD: mistura passou de cerca de 5,7 fps para 30 fps em ambos, sem intervalos acima de 100 ms durante 24 segundos. Instaladores incluem `qml6-module-qtmultimedia`.
+- Corrigidas pausas artificiais nas prévias: captura com temporizador preciso, pixels brutos e compressão de imagens após o loop de renderização.
+- Exportador MP4 quadro a quadro com 25 fps constantes e duração de 6,4 segundos.
+
+- Mistura das ondas ampliada com duas deformações rotativas móveis, produzindo nós assimétricos em uma área maior e por mais tempo, conforme a referência 0:11–0:13.
+
+- Ondas ultrapassam o ponto central e se entrelaçam suavemente antes de se separar, com deslocamentos de fase entre os contornos.
+
+- Curvas da segunda parte da abertura convergem até se tocar no centro, permanecem unidas brevemente e voltam a se separar em um ciclo suave.
+- Prévia animada inclui o ciclo completo de aproximação, contato e afastamento.
+
+- Glitch local ligeiramente mais visível: deslocamento de 5–14 px, faixas de 4–10 px e recuperação um pouco mais longa, mantendo alvos e intervalos aleatórios.
+
+- Glitch naturalizado: alvo local sem espelhamento, intervalos e duração variáveis, intensidade decrescente e posições diferentes a cada falha.
+- Removidos os cortes fixos, a troca literal de caracteres e o deslocamento do emblema completo.
+
+- Glitch analógico breve no SEELE: faixas deslocadas, rastro âmbar e corrupções do título, com pausa ao ocultar o login.
+- Efeito restrito ao emblema: o campo de senha não é capturado pelas texturas nem sofre deslocamento.
+- Prévia animada aproximada dos olhos e do glitch, preservando a velocidade real.
+
+- Login SEELE refinado: proporções sem distorção, contornos em resolução nativa e brilho âmbar contido.
+- Pupilas animadas por nós de cena, com geometria estática em cache e pausa quando o login está encoberto.
+- Tipografia PASSWORD e transição de foco do campo ajustadas, preservando o formulário mínimo.
+
+## Em desenvolvimento — 2026-12-07
+
+- Abertura redesenhada em proporção 4:3, com cinco traçados de ruído coerente, nomes verticais de canais, faixas vermelhas largas e varredura vermelha.
+- Campo com contornos em U, linhas horizontais verdes/vermelhas e grandes contadores, conforme a referência em tela cheia.
+
+- Abertura e estado visual da autenticação sincronizados entre engines independentes do SDDM, sem persistir senhas.
+- Instaladores incluem QtCore.Settings; teste de integração com dois monitores lógicos.
+
+- Abertura mais dinâmica: fase 3× mais rápida, atualização de até 30 fps, pulsos em duas direções e grade com deslocamento e deformação pulsante.
+- Geometria de cada traçado calculada uma vez e reutilizada nas três passadas de brilho.
+
+- Carregador fixado em cada monitor por título e regra de saída, com conclusão sincronizada.
+- Duração mínima ampliada para 5 segundos, preservando a espera pela prontidão real.
+
+- Diagrama de recuperação também no SDDM durante a autenticação, com a mesma composição na sessão.
+- Pré-carregamento de Chrome sem janela e Kitty em workspace oculto, reutilizando os lançadores existentes.
+- Verificações concorrentes e prontidão explícita: nenhuma falha é apresentada como 100%.
+- Prévia com log separado, modo de preparação sem cobertura e timeout explícito.
+
+- Abertura substituída por traçados psicográficos e grade de campo animada, inspirados no trecho 0:09–0:10 de Evangelion UI, Sound Designed.
+- Mantido o avanço somente por tecla e a pausa das animações após fechar a abertura.
+
+- Carregador da sessão com diagrama MAGI: corrupção vermelha, recuperação em azul e conclusão a 100% antes de revelar o desktop.
+- Preparação real da sessão e conclusão visual sincronizadas, com saída de emergência preservada.
+
+- Widgets laterais removidos do login: painéis MAGI, gráficos, log, BlackArch, globo e leituras decorativas.
+
+- Login reduzido a PASSWORD e campo de senha, com envio por Enter e conta automática do SDDM.
+- Paleta Amber CRT consistente na abertura, login e alerta, com preto absoluto, #FF9900, #FF6600 e #CC7700.
+- Scanlines estáticas e brilho discreto, sem temporizadores de redesenho da tela inteira.
+- Atualização do instalador para copiar e verificar também theme.conf.
+
+- Alerta de erro mais intenso, com ícones vetoriais de perigo em cascata e faixa DANGER contínua.
+- ERROR maior, triângulos centrais e os três sistemas MAGI em rejeição.
+- Entrada mais rápida, mantendo os 5 segundos de bloqueio inicial.
+- Textos e ícones em camadas reutilizáveis e retorno automático resistente a atrasos de renderização.
+- Gravação das prévias sem bloquear a animação durante a codificação do GIF.
+
 ## 1.0.0 — 2026-12-06
 
 - Interface SEELE com identificação 01, formulário em português e seletor de sessão.

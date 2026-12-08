@@ -2,8 +2,8 @@ import QtQuick
 
 Rectangle {
     id: root
-    color: "#d6050504"
-    border.color: "#b3ffdf00"
+    color: "#000000"
+    border.color: "#B3FF9900"
     border.width: 1
     property real scaleF: 1.0
     property bool animationsRunning: true
@@ -43,7 +43,7 @@ Rectangle {
                 anchors.left: parent.left; anchors.leftMargin: 12 * root.scaleF
                 anchors.verticalCenter: parent.verticalCenter
                 text: "SYSTEM LOG"
-                color: "#c4b352"
+                color: "#CC7700"
                 font.family: root.monoName
                 font.pixelSize: 11 * root.scaleF
                 font.letterSpacing: 3 * root.scaleF
@@ -52,11 +52,11 @@ Rectangle {
                 anchors.right: parent.right; anchors.rightMargin: 12 * root.scaleF
                 anchors.verticalCenter: parent.verticalCenter
                 text: "TTY1"
-                color: "#c4b352"
+                color: "#CC7700"
                 font.family: root.monoName
                 font.pixelSize: 11 * root.scaleF
             }
-            Rectangle { anchors.bottom: parent.bottom; width: parent.width; height: 1; color: "#80ffdf00" }
+            Rectangle { anchors.bottom: parent.bottom; width: parent.width; height: 1; color: "#80CC7700" }
         }
     }
 
@@ -84,7 +84,7 @@ Rectangle {
                 Text {
 
                     text: lineRow.modelData
-                    color: "#ffffdf00"
+                    color: "#FFFF9900"
                     font.family: root.monoName
                     font.pixelSize: 12.5 * root.scaleF
                 }
@@ -93,7 +93,7 @@ Rectangle {
                     width: 8 * root.scaleF
                     height: 14 * root.scaleF
                     anchors.verticalCenter: parent.verticalCenter
-                    color: "#38a8ff"
+                    color: "#FF6600"
 
                     SequentialAnimation on opacity {
                         loops: Animation.Infinite

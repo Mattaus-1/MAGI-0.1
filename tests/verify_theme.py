@@ -34,6 +34,8 @@ users,sessions,greeter=Users(),Sessions(),Greeter()
 for name,value in [('userModel',users),('sessionModel',sessions),('sddm',greeter)]: view.rootContext().setContextProperty(name,value)
 view.setResizeMode(QQuickView.ResizeMode.SizeRootObjectToView)
 view.resize(1920,1080)
+view.rootContext().setContextProperty('magiSyncChannel', 'isolated-'+__import__('uuid').uuid4().hex)
+view.rootContext().setContextProperty('magiProceduralOpening', True)
 view.setSource(QUrl.fromLocalFile(str(Path(__file__).resolve().parents[1]/'theme/Main.qml')))
 assert view.status()!=QQuickView.Status.Error
 view.show()
@@ -70,15 +72,14 @@ def checks():
         assert root.findChild(QObject,'emergencyOverlay') is None,'Alerta instanciado antes de ser necessário'
         QTest.keyClick(view,Qt.Key.Key_Space)
         until(lambda:not find('openingSplash').property('visible'))
-        ticks=find('openingSplash').property('terminalTick')
-        angle=find('openingSplash').property('globeAngle')
+        ticks=find('openingSplash').property('traceTick')
+        angle=find('openingSplash').property('fieldPhase')
         QTest.qWait(250)
-        assert find('openingSplash').property('terminalTick')==ticks
-        assert find('openingSplash').property('globeAngle')==angle
-        click(find('userBadge1'))
-        assert root.property('selectedName')=='guest','Seleção de usuário falhou'
-        click(find('userBadge0'))
-        assert root.property('selectedName')=='magi-demo'
+        assert find('openingSplash').property('traceTick')==ticks
+        assert find('openingSplash').property('fieldPhase')==angle
+        assert lookup('userBadge0') is None
+        assert lookup('authenticateButton') is None
+        assert find('passwordLabel').property('text')=='PASSWORD'
         pw=find('passwordField')
         pw.forceActiveFocus()
         QTest.keyClick(view,Qt.Key.Key_Return)
@@ -96,21 +97,27 @@ def checks():
         assert root.property('sessionIdx')==2
         pw.setProperty('text','synthetic-test-password')
         pw.forceActiveFocus()
-        QTest.keyClick(view,Qt.Key.Key_Tab)
-        assert find('authenticateButton').property('activeFocus'),'Botão não acessível por Tab'
-        QTest.keyClick(view,Qt.Key.Key_Space)
+        QTest.keyClick(view,Qt.Key.Key_Return)
         assert len(greeter.attempts)==1
         assert greeter.attempts[0][0]=='magi-demo' and greeter.attempts[0][2]==2
         assert root.property('authBusy')
+        assert find('authenticationRecovery').property('progress') < 1
+        assert not find('authenticationRecovery').property('allowSkip')
         assert not pw.property('enabled')
         QTest.keyClick(view,Qt.Key.Key_Return)
         assert len(greeter.attempts)==1,'Autenticação duplicada'
         greeter.loginFailed.emit()
         until(lambda:find('emergencyOverlay').property('visible'))
         assert not root.property('authBusy')
+        until(lambda: lookup('authenticationRecovery') is None)
         assert pw.property('text')==''
         overlay=find('emergencyOverlay')
+        assert find('emergencyPrimaryError').property('text')=='ERROR'
+        assert find('dangerIcon') is not None
         assert overlay.property('locked')
+        for key in (Qt.Key.Key_Return, Qt.Key.Key_Tab, Qt.Key.Key_Escape):
+            QTest.keyClick(view,key)
+            assert overlay.property('visible') and overlay.property('locked')
         QTest.keyClick(view,Qt.Key.Key_Escape)
         QTest.mouseClick(view,Qt.MouseButton.LeftButton,pos=QPointF(960,540).toPoint())
         QTest.qWait(150)
@@ -141,7 +148,7 @@ def checks():
             assert point.y()+card.height()<height-46*root.property('sf')
             name=f'login-revisado-{width}x{height}.png'
             assert view.grabWindow().save(str(output_dir/name))
-        print('PASSOU: seleção de contas sem get(), sessões reais, Tab/Enter, senha vazia, login único, falha/retorno, sucesso, animações pausadas e layout 720p/1080p/4K.',flush=True)
+        print('PASSOU: conta automática, login mínimo, sessões reais, Enter, senha vazia, login único, falha/retorno, sucesso, animações pausadas e layout 720p/1080p/4K.',flush=True)
     except Exception as error:
         import traceback
         traceback.print_exc()

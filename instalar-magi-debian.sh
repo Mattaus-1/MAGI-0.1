@@ -48,7 +48,7 @@ APT_OPTIONS=(-o "Dir::Etc::sourcelist=$APT_SOURCES/debian.sources" -o 'Dir::Etc:
 
 # Mantém o GDM em execução durante a instalação dos pacotes.
 apt-get "${APT_OPTIONS[@]}" update --error-on=any
-DEBIAN_FRONTEND=noninteractive apt-get "${APT_OPTIONS[@]}" install -y --no-install-recommends sddm python3 fonts-dejavu-core fonts-noto-cjk qml6-module-qtquick qml6-module-qtquick-controls qml6-module-qtquick-layouts qml6-module-qtquick-window qml6-module-qtqml-workerscript
+DEBIAN_FRONTEND=noninteractive apt-get "${APT_OPTIONS[@]}" install -y --no-install-recommends sddm python3 fonts-dejavu-core fonts-noto-cjk qml6-module-qtquick qml6-module-qtquick-controls qml6-module-qtquick-layouts qml6-module-qtquick-window qml6-module-qtqml-workerscript qml6-module-qtcore qml6-module-qtmultimedia
 
 install -d -m 755 /usr/share/sddm/themes/magi /etc/sddm.conf.d
 cp -R -- "$THEME_SOURCE/Main.qml" "$THEME_SOURCE/metadata.desktop" "$THEME_SOURCE/theme.conf" "$THEME_SOURCE/components" "$THEME_SOURCE/assets" /usr/share/sddm/themes/magi/

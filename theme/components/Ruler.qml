@@ -24,7 +24,7 @@ Item {
         y: -3 * scaleF
         width: 2
         height: parent.height + 4 * scaleF
-        color: "#ffffff"
+        color: "#FF9900"
 
         SequentialAnimation on x {
             loops: Animation.Infinite

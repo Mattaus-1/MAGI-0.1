@@ -4,7 +4,7 @@ Item {
     id: root
     property bool flipX: false
     property bool flipY: false
-    property color tint: "#b3ffdf00"
+    property color tint: "#B3FF9900"
     property real scaleF: 1.0
 
     width: 42 * scaleF

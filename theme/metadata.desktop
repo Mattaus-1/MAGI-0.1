@@ -1,11 +1,11 @@
 [SddmGreeterTheme]
-Name=Projeto Magi
-Description=MAGI / SEELE terminal greeter with animated Earth and BlackArch character art
+Name=MAGI 0.1
+Description=Evangelion Amber CRT SDDM greeter with synchronized opening and animated SEELE
 Author=Mattaus-1; based on desmonk / DesmondZ01
 Copyright=(c) 2026 desmonk
 License=MIT
 Type=sddm-theme
-Version=1.0.0
+Version=0.1
 MainScript=Main.qml
 ConfigFile=theme.conf
 Theme-Id=magi

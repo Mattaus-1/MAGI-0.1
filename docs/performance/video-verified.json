@@ -1,0 +1,241 @@
+{
+  "label": "video-verified",
+  "duration_seconds": 24,
+  "backend": "actual sddm-greeter-qt6 --test-mode / XWayland OpenGL",
+  "monitors": [
+    {
+      "name": "DP-3",
+      "width": 1920,
+      "height": 1080,
+      "refreshRate": 60.0,
+      "scale": 1.0
+    },
+    {
+      "name": "HDMI-A-1",
+      "width": 1920,
+      "height": 1080,
+      "refreshRate": 100.0,
+      "scale": 1.0
+    }
+  ],
+  "results": [
+    {
+      "output": "DP-3",
+      "presentation": {
+        "all": {
+          "samples": 702,
+          "fps": 30.0,
+          "median_ms": 33,
+          "p95_ms": 35,
+          "max_ms": 41,
+          "over_100ms": 0
+        },
+        "traces": {
+          "samples": 327,
+          "fps": 30.01,
+          "median_ms": 33,
+          "p95_ms": 35,
+          "max_ms": 41,
+          "over_100ms": 0
+        },
+        "field": {
+          "samples": 135,
+          "fps": 29.97,
+          "median_ms": 33,
+          "p95_ms": 35,
+          "max_ms": 36,
+          "over_100ms": 0
+        },
+        "mix": {
+          "samples": 240,
+          "fps": 30.0,
+          "median_ms": 33,
+          "p95_ms": 35,
+          "max_ms": 35,
+          "over_100ms": 0
+        }
+      },
+      "canvas_updates": {
+        "all": {
+          "samples": 0,
+          "fps": 0,
+          "median_ms": null,
+          "p95_ms": null,
+          "max_ms": null,
+          "over_100ms": 0,
+          "js_p95_ms": null
+        },
+        "traces": {
+          "samples": 0,
+          "fps": 0,
+          "median_ms": null,
+          "p95_ms": null,
+          "max_ms": null,
+          "over_100ms": 0,
+          "js_p95_ms": null
+        },
+        "field": {
+          "samples": 0,
+          "fps": 0,
+          "median_ms": null,
+          "p95_ms": null,
+          "max_ms": null,
+          "over_100ms": 0,
+          "js_p95_ms": null
+        },
+        "mix": {
+          "samples": 0,
+          "fps": 0,
+          "median_ms": null,
+          "p95_ms": null,
+          "max_ms": null,
+          "over_100ms": 0,
+          "js_p95_ms": null
+        }
+      },
+      "video_updates": {
+        "all": {
+          "samples": 703,
+          "fps": 30.0,
+          "median_ms": 33,
+          "p95_ms": 34,
+          "max_ms": 37,
+          "over_100ms": 0
+        },
+        "traces": {
+          "samples": 328,
+          "fps": 30.0,
+          "median_ms": 33,
+          "p95_ms": 34,
+          "max_ms": 37,
+          "over_100ms": 0
+        },
+        "field": {
+          "samples": 136,
+          "fps": 29.99,
+          "median_ms": 33,
+          "p95_ms": 34,
+          "max_ms": 35,
+          "over_100ms": 0
+        },
+        "mix": {
+          "samples": 239,
+          "fps": 30.01,
+          "median_ms": 33,
+          "p95_ms": 34,
+          "max_ms": 35,
+          "over_100ms": 0
+        }
+      }
+    },
+    {
+      "output": "HDMI-A-1",
+      "presentation": {
+        "all": {
+          "samples": 694,
+          "fps": 30.0,
+          "median_ms": 33,
+          "p95_ms": 35,
+          "max_ms": 40,
+          "over_100ms": 0
+        },
+        "traces": {
+          "samples": 321,
+          "fps": 30.0,
+          "median_ms": 33,
+          "p95_ms": 35,
+          "max_ms": 40,
+          "over_100ms": 0
+        },
+        "field": {
+          "samples": 130,
+          "fps": 30.02,
+          "median_ms": 33,
+          "p95_ms": 35,
+          "max_ms": 36,
+          "over_100ms": 0
+        },
+        "mix": {
+          "samples": 243,
+          "fps": 29.99,
+          "median_ms": 33,
+          "p95_ms": 35,
+          "max_ms": 35,
+          "over_100ms": 0
+        }
+      },
+      "canvas_updates": {
+        "all": {
+          "samples": 0,
+          "fps": 0,
+          "median_ms": null,
+          "p95_ms": null,
+          "max_ms": null,
+          "over_100ms": 0,
+          "js_p95_ms": null
+        },
+        "traces": {
+          "samples": 0,
+          "fps": 0,
+          "median_ms": null,
+          "p95_ms": null,
+          "max_ms": null,
+          "over_100ms": 0,
+          "js_p95_ms": null
+        },
+        "field": {
+          "samples": 0,
+          "fps": 0,
+          "median_ms": null,
+          "p95_ms": null,
+          "max_ms": null,
+          "over_100ms": 0,
+          "js_p95_ms": null
+        },
+        "mix": {
+          "samples": 0,
+          "fps": 0,
+          "median_ms": null,
+          "p95_ms": null,
+          "max_ms": null,
+          "over_100ms": 0,
+          "js_p95_ms": null
+        }
+      },
+      "video_updates": {
+        "all": {
+          "samples": 694,
+          "fps": 30.0,
+          "median_ms": 33,
+          "p95_ms": 34,
+          "max_ms": 35,
+          "over_100ms": 0
+        },
+        "traces": {
+          "samples": 320,
+          "fps": 29.99,
+          "median_ms": 33,
+          "p95_ms": 34,
+          "max_ms": 35,
+          "over_100ms": 0
+        },
+        "field": {
+          "samples": 134,
+          "fps": 30.01,
+          "median_ms": 33,
+          "p95_ms": 34,
+          "max_ms": 35,
+          "over_100ms": 0
+        },
+        "mix": {
+          "samples": 240,
+          "fps": 30.0,
+          "median_ms": 33,
+          "p95_ms": 34,
+          "max_ms": 35,
+          "over_100ms": 0
+        }
+      }
+    }
+  ]
+}

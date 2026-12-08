@@ -3,7 +3,7 @@ import QtQuick
 Column {
     id: root
     property string text: ""
-    property color stroke: "#ff0000"
+    property color stroke: "#FF6600"
     spacing: 28 * scaleF
     property real scaleF: 1.0
 

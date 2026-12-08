@@ -7,21 +7,21 @@ Rectangle {
     color: "#000000"
 
     readonly property real sf: Math.max(0.5, Math.min(2.25, Math.min(width / 1920, height / 1080)))
-    readonly property color gold: "#ffdf00"
-    readonly property color goldHi: "#ffe42b"
-    readonly property color goldDim: "#b3ffdf00"
-    readonly property color goldFaint: "#80ffdf00"
-    readonly property color goldText: "#ffffdf00"
-    readonly property color cyan: "#38a8ff"
-    readonly property color redC: "#ff0000"
-    readonly property color dimC: "#c4b352"
+    readonly property color gold: "#FF9900"
+    readonly property color goldHi: "#FF9900"
+    readonly property color goldDim: "#B3FF9900"
+    readonly property color goldFaint: "#80CC7700"
+    readonly property color goldText: "#FFFF9900"
+    readonly property color cyan: "#FF6600"
+    readonly property color redC: "#FF6600"
+    readonly property color dimC: "#CC7700"
 
     property string selectedName: ""
     property string selectedSessionName: "SELECIONAR SESSÃO"
     property int sessionIdx: typeof sessionModel !== "undefined" ? sessionModel.lastIndex : 0
     property bool authBusy: false
     property string authMessage: "AGUARDANDO AUTENTICAÇÃO"
-    readonly property bool loginVisible: !splash.visible && !(emergencyLoader.item && emergencyLoader.item.visible)
+    readonly property bool loginVisible: !authBusy && !splash.visible && !(emergencyLoader.item && emergencyLoader.item.visible)
     objectName: "magiTheme"
 
     FontLoader { id: monoFont; source: "assets/fonts/ShareTechMono-Regular.ttf" }
@@ -48,41 +48,13 @@ Rectangle {
         }
     }
 
-    // ---------- terminal side panels ----------
-    BlackArchCode {
-        anchors.left: parent.left
-        anchors.leftMargin: 32 * root.sf
-        y: root.height * 0.39
-        scaleF: root.sf
-        fontFamily: root.monoName
-        animationsRunning: root.loginVisible && !root.authBusy
-    }
-    WorldGlobe {
-        anchors.right: parent.right
-        anchors.rightMargin: 32 * root.sf
-        y: root.height * 0.39
-        scaleF: root.sf
-        accentColor: root.gold
-        fontFamily: root.monoName
-        animationsRunning: root.loginVisible && !root.authBusy
-    }
-
     // ---------- SEELE emblem ----------
     SeeleEmblem {
-        width: 600 * root.sf
-        height: 550 * root.sf
+        width: 640 * root.sf
+        height: 520 * root.sf
+        animationsRunning: root.loginVisible
         x: (root.width - width) / 2
-        y: root.height * 0.265
-    }
-
-    Column {
-        x: root.width - 120 * root.sf
-        y: root.height * 0.295
-        spacing: 22 * root.sf
-        Repeater {
-            model: 2
-            Rectangle { width: 62 * root.sf; height: 10 * root.sf; color: root.gold }
-        }
+        y: root.height * 0.235
     }
 
     // ---------- header ----------
@@ -112,7 +84,7 @@ Rectangle {
                 onPaint: {
                     var ctx = getContext("2d")
                     ctx.reset()
-                    ctx.fillStyle = "#ff0000"
+                    ctx.fillStyle = "#FF6600"
                     ctx.beginPath()
                     ctx.moveTo(width * 0.98, height * 0.08)
                     ctx.bezierCurveTo(width * 0.42, height * 0.16, width * 0.16, height * 0.44, width * 0.1, height * 0.98)
@@ -155,247 +127,94 @@ Rectangle {
         }
     }
 
-    // ---------- left stack ----------
-    MagiStack {
-        animationsRunning: root.loginVisible && !root.authBusy
-        anchors.top: parent.top
-        anchors.topMargin: 70 * root.sf
-        anchors.left: parent.left
-        anchors.leftMargin: 32 * root.sf
-        scaleF: root.sf
-    }
-
-    // ---------- right boot log ----------
-    BootLog {
-        animationsRunning: root.loginVisible
-        anchors.top: parent.top
-        anchors.topMargin: 70 * root.sf
-        anchors.right: parent.right
-        anchors.rightMargin: 32 * root.sf
-        scaleF: root.sf
-    }
-
-    // ---------- micro readouts ----------
-    Text {
-        anchors.left: parent.left
-        anchors.leftMargin: 32 * root.sf
-        anchors.bottom: parent.bottom
-        anchors.bottomMargin: 52 * root.sf
-        text: "POSITION ANGLE :: 041.7   ORDER CORRECTION :: 0.02"
-        color: root.goldText
-        font.family: root.monoName
-        font.pixelSize: 11 * root.sf
-        font.letterSpacing: 1 * root.sf
-    }
-    Text {
-        anchors.right: parent.right
-        anchors.rightMargin: 32 * root.sf
-        anchors.bottom: parent.bottom
-        anchors.bottomMargin: 52 * root.sf
-        text: "PATTERN ANALYSIS :: BLUE   A.T. FIELD :: ACTIVE"
-        color: root.goldText
-        font.family: root.monoName
-        font.pixelSize: 11 * root.sf
-        font.letterSpacing: 1 * root.sf
-    }
-
-    // ---------- center zone ----------
-    Column {
-        anchors.horizontalCenter: parent.horizontalCenter
-        y: root.height * 0.455
-        spacing: 0
-
-        Rectangle {
-            id: card
-            objectName: "loginCard"
-            anchors.horizontalCenter: parent.horizontalCenter
-            width: 520 * root.sf
-            height: cardInner.height
-            color: "#000000"
-            border.color: root.goldDim
-            border.width: 1
-
-            transform: Translate { id: shakeT }
-            SequentialAnimation {
-                id: shakeAnim
-                NumberAnimation { target: shakeT; property: "x"; to: -9; duration: 60 }
-                NumberAnimation { target: shakeT; property: "x"; to: 8; duration: 60 }
-                NumberAnimation { target: shakeT; property: "x"; to: -7; duration: 60 }
-                NumberAnimation { target: shakeT; property: "x"; to: 6; duration: 60 }
-                NumberAnimation { target: shakeT; property: "x"; to: -4; duration: 60 }
-                NumberAnimation { target: shakeT; property: "x"; to: 2; duration: 60 }
-                NumberAnimation { target: shakeT; property: "x"; to: 0; duration: 40 }
+    // The last SDDM account is resolved through model roles without exposing a selector.
+    Repeater {
+        model: typeof userModel !== "undefined" ? userModel : null
+        delegate: Item {
+            required property string name
+            visible: false
+            Component.onCompleted: {
+                if (name === userModel.lastUser || root.selectedName.length === 0)
+                    root.selectedName = name
             }
+        }
+    }
 
-            Column {
-                id: cardInner
-                anchors.top: parent.top
-                width: parent.width
-
-                Column {
-                    width: parent.width
-                    leftPadding: 30 * root.sf
-                    rightPadding: 30 * root.sf
-                    topPadding: 22 * root.sf
-                    bottomPadding: 20 * root.sf
-                    spacing: 12 * root.sf
-
-                    Row {
-                        spacing: 10 * root.sf
-                        Text {
-                            text: "IDENTIFICAÇÃO"
-                            color: root.dimC
-                            font.family: root.monoName
-                            font.pixelSize: 14 * root.sf
-                            font.letterSpacing: 1.5 * root.sf
-                        }
-                        Text {
-                            anchors.baseline: parent.children[0].baseline
-                            text: "人事ファイル"
-                            color: root.goldText
-                            font.family: "Noto Serif CJK JP"
-                            font.weight: Font.Bold
-                            font.pixelSize: 12 * root.sf
-                        }
-                    }
-
-                    Flickable {
-                        id: userList
-                        objectName: "userList"
-                        property int currentIndex: 0
-                        width: parent.width - parent.leftPadding - parent.rightPadding
-                        height: 46 * root.sf
-                        contentWidth: accountRow.implicitWidth
-                        contentHeight: height
-                        interactive: contentWidth > width
-                        clip: true
-                        boundsBehavior: Flickable.StopAtBounds
-                        ScrollBar.horizontal: ScrollBar { policy: ScrollBar.AsNeeded }
-                        Row {
-                            id: accountRow
-                            spacing: 8 * root.sf
-                            Repeater {
-                                model: typeof userModel !== "undefined" ? userModel : null
-                                delegate: Button {
-                                    id: accountBadge
-                                    required property int index
-                                    required property string name
-                                    objectName: "userBadge" + index
-                                    width: 52 * root.sf
-                                    height: 44 * root.sf
-                                    enabled: !root.authBusy
-                                    Accessible.name: "Identificação " + (index + 1)
-                                    Component.onCompleted: {
-                                        if (name === userModel.lastUser || root.selectedName.length === 0) {
-                                            userList.currentIndex = index
-                                            root.selectedName = name
-                                        }
-                                    }
-                                    contentItem: Text {
-                                        text: ("0" + (accountBadge.index + 1)).slice(-2)
-                                        color: "#ffffff"
-                                        font.family: root.condName
-                                        font.pixelSize: 22 * root.sf
-                                        horizontalAlignment: Text.AlignHCenter
-                                        verticalAlignment: Text.AlignVCenter
-                                    }
-                                    background: Rectangle {
-                                        color: userList.currentIndex === accountBadge.index ? root.redC : "#301010"
-                                        border.color: accountBadge.visualFocus || accountBadge.hovered || userList.currentIndex === accountBadge.index ? root.gold : "#703020"
-                                    }
-                                    onClicked: root.selectUser(index, name)
-                                }
-                            }
-                        }
-                    }
-
-                    Row {
-                        spacing: 10 * root.sf
-                        Text {
-                            text: "SENHA DE ACESSO"
-                            color: root.dimC
-                            font.family: root.monoName
-                            font.pixelSize: 14 * root.sf
-                            font.letterSpacing: 1.5 * root.sf
-                        }
-                        Text {
-                            anchors.baseline: parent.children[0].baseline
-                            text: "認証コード"
-                            color: root.goldText
-                            font.family: "Noto Serif CJK JP"
-                            font.weight: Font.Bold
-                            font.pixelSize: 12 * root.sf
-                        }
-                    }
-
-                    TextField {
-                        id: pwField
-                        objectName: "passwordField"
-                        enabled: !root.authBusy
-                        Accessible.name: "Senha de acesso"
-                        width: parent.width - parent.leftPadding - parent.rightPadding
-                        height: 52 * root.sf
-                        echoMode: TextInput.Password
-                        font.family: root.monoName
-                        font.pixelSize: 16 * root.sf
-                        color: root.goldHi
-                        placeholderText: "Digite sua senha"
-                        placeholderTextColor: root.dimC
-                        selectionColor: root.goldDim
-                        cursorDelegate: Rectangle {
-                            width: Math.max(2, 2 * root.sf)
-                            color: root.gold
-                            visible: pwField.cursorVisible
-                            SequentialAnimation on opacity {
-                                loops: Animation.Infinite
-                                running: pwField.activeFocus && root.loginVisible
-                                NumberAnimation { to: 0; duration: 500 }
-                                NumberAnimation { to: 1; duration: 500 }
-                            }
-                        }
-                        background: Rectangle {
-                            color: "#80000000"
-                            border.color: pwField.activeFocus ? root.gold : root.goldDim
-                            border.width: 1
-                        }
-                        onAccepted: tryLogin()
-                    }
-
-                    Button {
-                        id: authBtn
-                        objectName: "authenticateButton"
-                        width: parent.width - parent.leftPadding - parent.rightPadding
-                        height: 52 * root.sf
-                        enabled: !root.authBusy && root.selectedName.length > 0 && root.sessionIdx >= 0
-                        Accessible.name: "Entrar na sessão"
-                        contentItem: Text {
-                            text: root.authBusy ? "[ AUTENTICANDO... ]" : "[ ENTRAR ]"
-                            horizontalAlignment: Text.AlignHCenter
-                            verticalAlignment: Text.AlignVCenter
-                            color: authBtn.hovered || authBtn.visualFocus ? "#000000" : root.gold
-                            font.family: root.monoName
-                            font.pixelSize: 17 * root.sf
-                            font.letterSpacing: 3 * root.sf
-                        }
-                        background: Rectangle {
-                            color: authBtn.hovered || authBtn.visualFocus ? root.gold : "#100e00"
-                            border.color: root.authBusy ? root.dimC : root.gold
-                            border.width: authBtn.visualFocus ? 2 : 1
-                        }
-                        onClicked: root.tryLogin()
-                    }
-                    Text {
-                        objectName: "authenticationStatus"
-                        width: parent.width - parent.leftPadding - parent.rightPadding
-                        text: root.authMessage
-                        color: root.authBusy ? root.gold : root.dimC
-                        font.family: root.monoName
-                        font.pixelSize: 12 * root.sf
-                        horizontalAlignment: Text.AlignHCenter
-                        wrapMode: Text.WordWrap
-                    }
+    // ---------- minimal authentication ----------
+    Rectangle {
+        id: card
+        objectName: "loginCard"
+        anchors.horizontalCenter: parent.horizontalCenter
+        y: root.height * 0.49
+        width: 460 * root.sf
+        height: 126 * root.sf
+        color: "#000000"
+        transform: Translate { id: shakeT }
+        SequentialAnimation {
+            id: shakeAnim
+            NumberAnimation { target: shakeT; property: "x"; to: -5; duration: 70 }
+            NumberAnimation { target: shakeT; property: "x"; to: 5; duration: 70 }
+            NumberAnimation { target: shakeT; property: "x"; to: 0; duration: 100 }
+        }
+        Text {
+            objectName: "passwordLabel"
+            x: 10 * root.sf
+            y: 12 * root.sf
+            text: "PASSWORD"
+            color: root.gold
+            font.family: root.monoName
+            font.pixelSize: 17 * root.sf
+            font.letterSpacing: 4 * root.sf
+            renderType: Text.NativeRendering
+            layer.enabled: true
+            style: Text.Outline
+            styleColor: "#553300"
+        }
+        TextField {
+            id: pwField
+            objectName: "passwordField"
+            x: 10 * root.sf
+            y: 46 * root.sf
+            width: parent.width - 20 * root.sf
+            height: 54 * root.sf
+            enabled: !root.authBusy
+            Accessible.name: "PASSWORD"
+            Accessible.description: root.authMessage + ". Pressione Enter para entrar."
+            echoMode: TextInput.Password
+            passwordCharacter: "•"
+            font.family: root.monoName
+            font.pixelSize: 20 * root.sf
+            color: root.gold
+            selectionColor: root.dimC
+            selectedTextColor: "#000000"
+            leftPadding: 14 * root.sf
+            rightPadding: 14 * root.sf
+            placeholderText: ""
+            cursorDelegate: Rectangle {
+                width: Math.max(2, 2 * root.sf)
+                color: root.gold
+                visible: pwField.cursorVisible
+                SequentialAnimation on opacity {
+                    loops: Animation.Infinite
+                    running: pwField.activeFocus && root.loginVisible
+                    NumberAnimation { to: 0.2; duration: 600 }
+                    NumberAnimation { to: 1; duration: 600 }
                 }
             }
+            background: Rectangle {
+                color: "#000000"
+                border.color: pwField.activeFocus ? root.gold : "#805000"
+                Behavior on border.color { ColorAnimation { duration: 180 } }
+                border.width: 1
+                Rectangle {
+                    anchors.fill: parent
+                    anchors.margins: -3
+                    color: "transparent"
+                    border.color: "#26FF9900"
+                    visible: pwField.activeFocus
+                }
+            }
+            onAccepted: root.tryLogin()
         }
     }
 
@@ -433,7 +252,7 @@ Rectangle {
                 horizontalAlignment: Text.AlignHCenter
             }
             background: Rectangle {
-                color: sessionButton.hovered || sessionButton.visualFocus ? "#222000" : "#080700"
+                color: sessionButton.hovered || sessionButton.visualFocus ? "#331900" : "#000000"
                 border.color: sessionButton.visualFocus ? root.gold : root.goldDim
             }
             onClicked: sessionPopup.open()
@@ -506,7 +325,7 @@ Rectangle {
         height: Math.min(sessionList.contentHeight + 8, 220 * root.sf)
         padding: 1
         background: Rectangle {
-            color: "#f7050504"
+            color: "#000000"
             border.color: root.goldDim
             border.width: 1
         }
@@ -537,7 +356,7 @@ Rectangle {
                 }
 
                 background: Rectangle {
-                    color: sessionEntry.hovered ? "#14ffcc00" : "transparent"
+                    color: sessionEntry.hovered ? "#26FF9900" : "transparent"
                 }
 
                 onClicked: {
@@ -548,6 +367,23 @@ Rectangle {
             }
 
             currentIndex: root.sessionIdx
+        }
+    }
+
+    CrtOverlay { anchors.fill: parent; z: 150 }
+
+    // The greeter covers authentication; the user-session loader takes over
+    // once SDDM starts Hyprland. Desktop processes never run as the sddm user.
+    Loader {
+        id: authRecovery
+        anchors.fill: parent
+        z: 140
+        active: root.authBusy
+        sourceComponent: SessionRecovery {
+            objectName: "authenticationRecovery"
+            allowSkip: false
+            progress: 0.03
+            statusText: "AUTENTICANDO · AGUARDANDO SDDM"
         }
     }
 
@@ -574,9 +410,9 @@ Rectangle {
         else emergencyLoader.active = true
     }
 
-    Rectangle { id: flashRed; anchors.fill: parent; color: "#40e10600"; opacity: 0; z: 80 }
-    Rectangle { id: flashGold; anchors.fill: parent; color: "#40ffcc00"; opacity: 0; z: 80 }
-    Rectangle { id: flashWhite; anchors.fill: parent; color: "#66ffffff"; opacity: 0; z: 80 }
+    Rectangle { id: flashRed; anchors.fill: parent; color: "#40FF6600"; opacity: 0; z: 80 }
+    Rectangle { id: flashGold; anchors.fill: parent; color: "#40FF9900"; opacity: 0; z: 80 }
+    Rectangle { id: flashWhite; anchors.fill: parent; color: "#40FF9900"; opacity: 0; z: 80 }
 
     Item {
         id: stampBox
@@ -646,24 +482,22 @@ Rectangle {
         NumberAnimation { target: flashSeq.target; property: "opacity"; from: 1; to: 0; duration: 600 }
     }
 
+    GreeterSync {
+        id: greeterSync
+        onOpeningAdvanced: splash.dismiss()
+        onAuthenticationChanged: function(active) { root.authBusy = active }
+    }
+
     // ---------- splash ----------
     SplashCard {
         id: splash
         z: 130
         visible: true
+        onAdvanceRequested: greeterSync.advanceOpening()
         onDismissed: pwField.forceActiveFocus()
     }
 
     // ---------- logic ----------
-    function selectUser(idx, accountName) {
-        if (authBusy) return
-        userList.currentIndex = idx
-        selectedName = accountName
-        pwField.text = ""
-        authMessage = "AGUARDANDO AUTENTICAÇÃO"
-        pwField.forceActiveFocus()
-    }
-
     function tryLogin() {
         if (authBusy) return
         if (selectedName.length === 0) {
@@ -681,6 +515,7 @@ Rectangle {
             return
         }
         authBusy = true
+        greeterSync.setAuthentication(true)
         authMessage = "AUTENTICANDO..."
         sddm.login(selectedName, pwField.text, sessionIdx)
     }
@@ -688,6 +523,7 @@ Rectangle {
     Connections {
         target: sddm
         function onLoginFailed() {
+            greeterSync.setAuthentication(false)
             authBusy = false
             pwField.text = ""
             authMessage = "ACESSO NEGADO · TENTE NOVAMENTE"
@@ -695,10 +531,13 @@ Rectangle {
             shakeAnim.restart()
         }
         function onLoginSucceeded() {
+            greeterSync.setAuthentication(false)
             pwField.text = ""
             authMessage = "ACESSO AUTORIZADO"
-            doFlash("white")
-            showStamp("ACCESS GRANTED · 同期率100%", true)
+            if (authRecovery.item) {
+                authRecovery.item.progress = 0.06
+                authRecovery.item.statusText = "ACESSO AUTORIZADO · INICIANDO HYPRLAND"
+            }
         }
     }
 

@@ -1,29 +1,35 @@
-# Projeto Magi
+# MAGI 0.1
 
-Tema para **SDDM com Qt 6**, inspirado nos terminais MAGI / SEELE de Evangelion. Fundo preto, vermelho de alerta, amarelo de terminal e elementos desenhados diretamente em QML.
+Tema para **SDDM com Qt 6**, inspirado nos terminais MAGI / SEELE de Evangelion. Estética Evangelion Amber CRT: preto absoluto, âmbar fosfórico (#FF9900), laranja intenso (#FF6600), tons secundários (#CC7700) e elementos desenhados diretamente em QML.
 
-![Versão final do login: SEELE, BlackArch em caracteres e globo terrestre](docs/images/seele-login.png)
+![Login Amber CRT com SEELE e campo de senha](docs/images/seele-login.png)
 
-## Versão final
+## Versão 0.1
 
-- Símbolo SEELE no centro, formulário em português e identificação visual **01**.
-- BlackArch formado por caracteres que se atualizam como um terminal, com espada cinza e símbolo vermelho.
-- Globo terrestre com continentes, grade de coordenadas e rotação suave.
-- Abertura com esfera giratória e caracteres mudando; avança somente ao pressionar uma tecla.
-- Alerta de autenticação com entrada em etapas, faixas móveis, indicadores e hexágonos animados.
+- Login sem widgets laterais, com símbolo SEELE no centro e formulário mínimo: **PASSWORD**, campo de senha e autenticação por **Enter**, usando a última conta do SDDM (ou a primeira disponível).
+- Emblema SEELE com contornos nítidos em resolução nativa, brilho contido, movimento lento das pupilas e glitch analógico intermitente em âmbar.
+- Scanlines discretas em textura estática, brilho contido no campo em foco e bordas retas, sem filtros pesados.
+- Abertura em proporção 4:3 com traçados psicográficos irregulares, nomes verticais de canais e contornos de campo, inspirada nos segundos 0:09–0:10 da referência; avança somente ao pressionar uma tecla.
+- Alerta de autenticação com **ERROR ampliado**, ícones vetoriais **DANGER**, faixa de advertência em movimento, os três sistemas MAGI em rejeição e módulos de erro em cascata.
 - **5 segundos de bloqueio visual** no alerta; depois é possível tentar novamente. Retorno automático após 9 segundos.
 - Hyprland selecionado por padrão quando `hyprland.desktop` estiver disponível; outras sessões podem ser escolhidas pelo seletor.
+- Recuperação MAGI durante a autenticação e preparação da sessão, com Chrome e terminal pré-carregados em segundo plano (extra Hyprland).
+- Abertura sincronizada entre monitores: uma única tecla avança todas as telas; o estado visual da autenticação também é compartilhado.
 - Animações decorativas pausadas quando encobertas e alerta carregado apenas quando necessário, com liberação ao fechar.
 
-O **SDDM** autentica o usuário e inicia a sessão. O Projeto Magi personaliza a interface; a identificação 01 não altera o nome da conta nem sua senha.
+O **SDDM** autentica o usuário e inicia a sessão. O Projeto Magi personaliza a interface; o tema não altera o nome da conta nem sua senha.
 
 ## Galeria
 
+![Prévia aproximada: pupilas e glitch do SEELE em velocidade real](docs/images/seele-olhos-animados.gif)
+
 ### Abertura
 
-![Abertura com globo e caracteres](docs/images/seele-abertura.png)
+[Ver a prévia fluida em MP4](docs/images/abertura-fluida.mp4).
 
-![Esfera giratória e caracteres do terminal em movimento](docs/images/abertura-globo-animado.gif)
+![Abertura com traçados psicográficos](docs/images/seele-abertura.png)
+
+![Traçados e campo magnético animados](docs/images/abertura-globo-animado.gif)
 
 ### Alerta de autenticação
 
@@ -47,8 +53,8 @@ Testado no Debian 13, SDDM 0.21 e Qt 6.8. Os testes de interface cobrem 1280×72
 ## Instalação no Debian 13
 
 ```bash
-git clone https://github.com/Mattaus-1/projeto-magi.git
-cd projeto-magi
+git clone https://github.com/Mattaus-1/MAGI-0.1.git
+cd MAGI-0.1
 bash instalar-magi-debian.sh
 ```
 
@@ -117,3 +123,15 @@ Os testes verificam seleção de conta e sessão, navegação por teclado, senha
 Baseado no tema [sddm-magi-Evangelion](https://github.com/DesmondZ01/sddm-magi-Evangelion), de **DesmondZ01 / desmonk**, com a personalização Projeto Magi por **Mattaus-1**.
 
 Código sob [licença MIT](LICENSE). Fontes, dados cartográficos e referências visuais têm os créditos e condições descritos em [NOTICE.md](NOTICE.md).
+
+## Sincronização entre monitores
+
+O SDDM usa uma engine QML independente para cada monitor. `GreeterSync.qml` sincroniza eventos da abertura e o estado visual de autenticação por `QtCore.Settings`, em um arquivo temporário no diretório de runtime do greeter. Nenhuma senha ou identificação de conta é gravada nesse canal. Cada sessão real é isolada pelo socket do SDDM; prévias novas ignoram eventos antigos.
+
+A atualização instala `qml6-module-qtcore`, necessário para essa sincronização, antes de copiar o tema. O teste `tests/verify_multimonitor.py` reproduz duas engines independentes e verifica avanço conjunto, autenticação visual e isolamento da senha.
+
+## Fluidez da abertura
+
+A abertura usa a mesma animação das ondas, pré-renderizada em 1440×1080 a 30 fps, sem áudio. O vídeo repete até uma tecla avançar os dois monitores; seu decodificador é liberado ao entrar no login. Olhos, glitch e autenticação continuam interativos. Os instaladores incluem `qml6-module-qtmultimedia`; se o vídeo não puder ser carregado, o tema usa o renderizador procedural original.
+
+O [relatório de desempenho](docs/performance/README.md) registra o teste do greeter real nos dois monitores. Para regenerar o recurso, use `python3 scripts/generate_opening_video.py --asset` com PyQt6 e FFmpeg. Para verificar imagem, repetição e liberação do vídeo, use `python3 tests/verify_video_opening.py --display` com o módulo QtMultimedia instalado e uma sessão gráfica ativa.

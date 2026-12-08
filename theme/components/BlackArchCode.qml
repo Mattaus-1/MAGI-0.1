@@ -20,13 +20,13 @@ Item {
     Text {
         x: 24 * root.scaleF
         text: "BLACKARCH // CODE"
-        color: "#ff2314"
+        color: "#FF6600"
         font.family: root.fontFamily
         font.pixelSize: 12 * root.scaleF
         font.letterSpacing: 1 * root.scaleF
         renderType: Text.NativeRendering
     }
-    Rectangle { x: 24 * root.scaleF; y: 25 * root.scaleF; width: root.width - 48 * root.scaleF; height: 1; color: "#ff2314"; opacity: 0.4 }
+    Rectangle { x: 24 * root.scaleF; y: 25 * root.scaleF; width: root.width - 48 * root.scaleF; height: 1; color: "#FF6600"; opacity: 0.4 }
     Canvas {
         id: codeCanvas
         property real pixelRatio: Screen.devicePixelRatio
@@ -50,7 +50,7 @@ Item {
                     if (kind === " ") continue
                     var seed = row * 137 + col * 71 + row * col * 13
                     var symbol = seed + Math.floor((root.codeTick + seed % 6) / 6) * 7
-                    c.fillStyle = kind === "s" ? "#9ba2ad" : (seed % 8 === 0 ? "#bf271b" : "#ff2314")
+                    c.fillStyle = kind === "s" ? "#FF9900" : (seed % 8 === 0 ? "#CC7700" : "#FF6600")
                     c.fillText(alphabet[symbol % alphabet.length], left + (col+0.5)*6*root.scaleF, (row+0.5)*10*root.scaleF)
                 }
             }
@@ -61,7 +61,7 @@ Item {
         width: parent.width
         text: "BLACKARCH LINUX · TERMINAL"
         horizontalAlignment: Text.AlignHCenter
-        color: "#ff2314"
+        color: "#FF6600"
         font.family: root.fontFamily
         font.pixelSize: 12 * root.scaleF
         font.letterSpacing: 1 * root.scaleF
@@ -72,7 +72,7 @@ Item {
         width: parent.width
         text: "HEX STREAM // ACTIVE"
         horizontalAlignment: Text.AlignHCenter
-        color: "#9b5149"
+        color: "#CC7700"
         font.family: root.fontFamily
         font.pixelSize: 10 * root.scaleF
         renderType: Text.NativeRendering
