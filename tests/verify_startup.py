@@ -17,6 +17,30 @@ class Signal:
 class Events:
     def __init__(self): self.progress=Signal();self.done=Signal();self.failed=Signal()
 class Readiness(unittest.TestCase):
+    def test_bar_cover_only_restores_bars_it_lowered(self):
+        cover=loader.BarCover()
+        with patch.object(cover,'surfaces',return_value=[(2,101),(2,101),(1,202)]), \
+             patch.object(cover,'identity',return_value='start-A'), \
+             patch.object(loader.os,'kill') as kill:
+            cover.hide_visible()
+            cover.hide_visible()
+            kill.assert_called_once_with(101,loader.signal.SIGUSR1)
+        with patch.object(cover,'surfaces',return_value=[(1,101),(1,202)]), \
+             patch.object(cover,'identity',return_value='start-A'), \
+             patch.object(loader.os,'kill') as kill:
+            cover.restore()
+            cover.restore()
+            kill.assert_called_once_with(101,loader.signal.SIGUSR1)
+
+    def test_bar_cover_does_not_toggle_already_restored_or_reused_pid(self):
+        for surfaces,identity in [([(2,101)],'start-A'), ([(1,101)],'start-B'), ([],None)]:
+            cover=loader.BarCover();cover.lowered={101:'start-A'}
+            with patch.object(cover,'surfaces',return_value=surfaces), \
+                 patch.object(cover,'identity',return_value=identity), \
+                 patch.object(loader.os,'kill') as kill:
+                cover.restore()
+                kill.assert_not_called()
+
     def exercise(self, failed=None):
         events=Events(); startup=loader.Startup(events,io.StringIO())
         with patch.object(startup,'run'), patch.object(startup,'spawn'), \

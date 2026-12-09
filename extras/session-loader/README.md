@@ -70,3 +70,9 @@ hl.window_rule({name='magi-output-HDMI-A-1',match={class='^magi-session-loader$'
 ```
 
 A duração mínima é `minimumDuration: 5000` em `Loader.qml`. Se as verificações demorarem mais, a tela continua aguardando. A versão do diagrama usada pelo SDDM mantém a mesma duração mínima.
+
+## Waybar durante o carregamento
+
+O carregador oculta temporariamente as barras visíveis nos dois monitores usando o comportamento padrão de `SIGUSR1` do Waybar. O processo continua executando e suas superfícies continuam disponíveis para a verificação de prontidão. A visibilidade é restaurada ao concluir, pressionar Escape ou receber SIGTERM/SIGINT. Barras que já estavam ocultas não são alternadas; a restauração confere também a identidade do processo.
+
+Isso requer o comportamento padrão de `on-sigusr1` (`toggle`) na configuração do Waybar. A implementação verifica as camadas pelo Hyprland e não altera o arquivo de configuração da barra. Referência: [sinais do Waybar](https://github.com/Alexays/Waybar/blob/master/man/waybar.5.scd.in#signals).

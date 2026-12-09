@@ -1,12 +1,14 @@
 #!/usr/bin/python3
 """Cover Hyprland startup until wallpaper, bar, portals and XWayland respond."""
 import argparse
+import atexit
 from concurrent.futures import ThreadPoolExecutor, as_completed
 import shutil
 import configparser
 import fcntl
 import json
 import os
+import signal
 from pathlib import Path
 import subprocess
 import sys
@@ -25,6 +27,54 @@ class Events(QObject):
     progress = pyqtSignal(str, float)
     done = pyqtSignal()
     failed = pyqtSignal(str)
+
+class BarCover:
+    """Temporarily lower visible Waybar surfaces without restarting their process.
+
+    Waybar's default SIGUSR1 toggles top -> bottom/invisible. The layers remain
+    mapped, so readiness checks still work. Only bars lowered by us are restored.
+    """
+    def __init__(self):
+        self.lowered = {}
+
+    def surfaces(self):
+        try:
+            result = subprocess.run(['hyprctl', '-j', 'layers'], capture_output=True,
+                                    text=True, timeout=1, check=True)
+            return [(int(level), layer['pid'])
+                    for output in json.loads(result.stdout).values()
+                    for level, entries in output.get('levels', {}).items()
+                    for layer in entries if layer.get('namespace') == 'waybar']
+        except (OSError, subprocess.SubprocessError, ValueError, KeyError, TypeError):
+            return []
+
+    def identity(self, pid):
+        # Compare process start time as well as PID before restoring visibility.
+        try:
+            path = Path('/proc') / str(pid)
+            if (path / 'comm').read_text().strip() != 'waybar': return None
+            return (path / 'stat').read_text().rsplit(')', 1)[1].split()[19]
+        except (OSError, IndexError): return None
+
+    def hide_visible(self):
+        for level, pid in self.surfaces():
+            if level < 2 or pid in self.lowered: continue
+            identity = self.identity(pid)
+            if identity is None: continue
+            try:
+                os.kill(pid, signal.SIGUSR1)
+                self.lowered[pid] = identity
+            except ProcessLookupError: pass
+
+    def restore(self):
+        levels = {}
+        for level, pid in self.surfaces():
+            levels[pid] = max(level, levels.get(pid, -1))
+        for pid, identity in self.lowered.items():
+            if levels.get(pid, 2) >= 2 or self.identity(pid) != identity: continue
+            try: os.kill(pid, signal.SIGUSR1)
+            except ProcessLookupError: pass
+        self.lowered.clear()
 
 class Startup:
     def __init__(self, events, log):
@@ -225,12 +275,29 @@ def main():
             return int(bool(startup.warnings))
     app = QGuiApplication(sys.argv[:1])
     app.setDesktopFileName('magi-session-loader')
+    bar_cover = BarCover()
+    cover_timer = QTimer()
+    if not args.screenshot:
+        bar_cover.hide_visible()
+        cover_timer.setInterval(100)
+        cover_timer.timeout.connect(bar_cover.hide_visible)
+        cover_timer.start()
+        def restore_bar():
+            cover_timer.stop()
+            bar_cover.restore()
+        app.aboutToQuit.connect(restore_bar)
+        atexit.register(restore_bar)
+        signal.signal(signal.SIGTERM, lambda *_: app.quit())
+        signal.signal(signal.SIGINT, lambda *_: app.quit())
+    else:
+        restore_bar = lambda: None
     events = Events()
     windows = []
     skipped = [False]
     def skip_cover():
         skipped[0] = True
         for window in windows: window.hide()
+        restore_bar()
         if any(window.rootObject().property('failureText') for window in windows): app.quit()
     events.done.connect(lambda: app.quit() if skipped[0] else None)
     events.failed.connect(lambda message: app.quit() if skipped[0] else None)

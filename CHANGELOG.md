@@ -1,5 +1,10 @@
 # Histórico
 
+## Correções após 0.1 — 2026-12-09
+
+- Waybar oculta temporariamente durante a recuperação MAGI da sessão, sem reiniciar a barra nem interromper a verificação de prontidão. Visibilidade restaurada na conclusão, Escape ou encerramento por sinal.
+- Verificada cobertura Full HD em DP-3 e HDMI-A-1, com restauração das camadas originais após a prévia.
+
 ## MAGI 0.1 — 2026-12-08
 
 - Abertura pré-renderizada em 1440×1080, H.264 a 30 fps, preservando as ondas e a mistura procedural original; decodificador liberado ao abrir o login. Renderizador original mantido como alternativa se o módulo multimídia falhar.
