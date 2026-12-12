@@ -7,14 +7,14 @@ Rectangle {
     color: "#000000"
 
     readonly property real sf: Math.max(0.5, Math.min(2.25, Math.min(width / 1920, height / 1080)))
-    readonly property color gold: "#FF9900"
-    readonly property color goldHi: "#FF9900"
-    readonly property color goldDim: "#B3FF9900"
-    readonly property color goldFaint: "#80CC7700"
-    readonly property color goldText: "#FFFF9900"
-    readonly property color cyan: "#FF6600"
-    readonly property color redC: "#FF6600"
-    readonly property color dimC: "#CC7700"
+    readonly property color gold: "#8B0000"
+    readonly property color goldHi: "#8B0000"
+    readonly property color goldDim: "#B38B0000"
+    readonly property color goldFaint: "#808B0000"
+    readonly property color goldText: "#FF8B0000"
+    readonly property color cyan: "#8B0000"
+    readonly property color redC: "#8B0000"
+    readonly property color dimC: "#650000"
 
     property string selectedName: ""
     property string selectedSessionName: "SELECIONAR SESSÃO"
@@ -48,83 +48,18 @@ Rectangle {
         }
     }
 
-    // ---------- SEELE emblem ----------
-    SeeleEmblem {
-        width: 640 * root.sf
-        height: 520 * root.sf
-        animationsRunning: root.loginVisible
-        x: (root.width - width) / 2
-        y: root.height * 0.235
-    }
-
-    // ---------- header ----------
-    Item {
-        anchors.top: parent.top
-        anchors.left: parent.left
-        anchors.right: parent.right
-        height: 46 * root.sf
-
-        Rectangle {
-            anchors.bottom: parent.bottom
-            width: parent.width
-            height: 1
-            color: root.goldFaint
-        }
-
-        Row {
-            anchors.left: parent.left
-            anchors.leftMargin: 30 * root.sf
-            anchors.verticalCenter: parent.verticalCenter
-            spacing: 12 * root.sf
-
-            Canvas {
-                width: 22 * root.sf
-                height: 22 * root.sf
-                anchors.verticalCenter: parent.verticalCenter
-                onPaint: {
-                    var ctx = getContext("2d")
-                    ctx.reset()
-                    ctx.fillStyle = "#FF6600"
-                    ctx.beginPath()
-                    ctx.moveTo(width * 0.98, height * 0.08)
-                    ctx.bezierCurveTo(width * 0.42, height * 0.16, width * 0.16, height * 0.44, width * 0.1, height * 0.98)
-                    ctx.bezierCurveTo(width * 0.5, height * 0.85, width * 0.82, height * 0.5, width * 0.98, height * 0.08)
-                    ctx.fill()
-                }
-            }
-            Text {
-                anchors.verticalCenter: parent.verticalCenter
-                text: "NERV // MAGI SYSTEM v3.31"
-                color: root.gold
-                font.family: root.monoName
-                font.pixelSize: 13 * root.sf
-                font.letterSpacing: 1.5 * root.sf
-            }
-        }
-
-        Row {
-            anchors.right: parent.right
-            anchors.rightMargin: 30 * root.sf
-            anchors.verticalCenter: parent.verticalCenter
-            spacing: 18 * root.sf
-
-            Text {
-
-                anchors.verticalCenter: parent.verticalCenter
-                text: "TOKYO-3"
-                color: root.gold
-                font.family: root.monoName
-                font.pixelSize: 13 * root.sf
-                font.letterSpacing: 1.5 * root.sf
-            }
-            Text {
-                anchors.verticalCenter: parent.verticalCenter
-                text: "第3新東京市 · +9:00 JST"
-                color: root.dimC
-                font.family: "Noto Serif CJK JP"
-                font.pixelSize: 12 * root.sf
-            }
-        }
+    // ---------- NERV identification ----------
+    Image {
+        objectName: "nervLogo"
+        x: 36 * root.sf
+        y: 30 * root.sf
+        width: 200 * root.sf
+        height: 200 * root.sf
+        source: "assets/logos/nerv.svg"
+        sourceSize: Qt.size(Math.ceil(width * 2), Math.ceil(height * 2))
+        fillMode: Image.PreserveAspectFit
+        smooth: true
+        visible: root.loginVisible
     }
 
     // The last SDDM account is resolved through model roles without exposing a selector.
@@ -145,7 +80,7 @@ Rectangle {
         id: card
         objectName: "loginCard"
         anchors.horizontalCenter: parent.horizontalCenter
-        y: root.height * 0.49
+        y: (root.height - height) / 2
         width: 460 * root.sf
         height: 126 * root.sf
         color: "#000000"
@@ -168,7 +103,7 @@ Rectangle {
             renderType: Text.NativeRendering
             layer.enabled: true
             style: Text.Outline
-            styleColor: "#553300"
+            styleColor: "#300000"
         }
         TextField {
             id: pwField
@@ -203,14 +138,14 @@ Rectangle {
             }
             background: Rectangle {
                 color: "#000000"
-                border.color: pwField.activeFocus ? root.gold : "#805000"
+                border.color: pwField.activeFocus ? root.gold : "#520000"
                 Behavior on border.color { ColorAnimation { duration: 180 } }
                 border.width: 1
                 Rectangle {
                     anchors.fill: parent
                     anchors.margins: -3
                     color: "transparent"
-                    border.color: "#26FF9900"
+                    border.color: "#268B0000"
                     visible: pwField.activeFocus
                 }
             }
@@ -224,13 +159,6 @@ Rectangle {
         anchors.left: parent.left
         anchors.right: parent.right
         height: 46 * root.sf
-
-        Rectangle {
-            anchors.top: parent.top
-            width: parent.width
-            height: 1
-            color: root.goldFaint
-        }
 
         Button {
             id: sessionButton
@@ -252,7 +180,7 @@ Rectangle {
                 horizontalAlignment: Text.AlignHCenter
             }
             background: Rectangle {
-                color: sessionButton.hovered || sessionButton.visualFocus ? "#331900" : "#000000"
+                color: sessionButton.hovered || sessionButton.visualFocus ? "#230000" : "#000000"
                 border.color: sessionButton.visualFocus ? root.gold : root.goldDim
             }
             onClicked: sessionPopup.open()
@@ -263,15 +191,6 @@ Rectangle {
             anchors.rightMargin: 30 * root.sf
             anchors.verticalCenter: parent.verticalCenter
             spacing: 14 * root.sf
-
-            Text {
-
-                anchors.verticalCenter: parent.verticalCenter
-                text: "エントリープラグ接続 · MAGI CONSENSUS: 2/3"
-                color: root.dimC
-                font.family: "Noto Serif CJK JP"
-                font.pixelSize: 11 * root.sf
-            }
 
             Repeater {
                 model: [
@@ -356,7 +275,7 @@ Rectangle {
                 }
 
                 background: Rectangle {
-                    color: sessionEntry.hovered ? "#26FF9900" : "transparent"
+                    color: sessionEntry.hovered ? "#268B0000" : "transparent"
                 }
 
                 onClicked: {
@@ -410,9 +329,9 @@ Rectangle {
         else emergencyLoader.active = true
     }
 
-    Rectangle { id: flashRed; anchors.fill: parent; color: "#40FF6600"; opacity: 0; z: 80 }
-    Rectangle { id: flashGold; anchors.fill: parent; color: "#40FF9900"; opacity: 0; z: 80 }
-    Rectangle { id: flashWhite; anchors.fill: parent; color: "#40FF9900"; opacity: 0; z: 80 }
+    Rectangle { id: flashRed; anchors.fill: parent; color: "#408B0000"; opacity: 0; z: 80 }
+    Rectangle { id: flashGold; anchors.fill: parent; color: "#408B0000"; opacity: 0; z: 80 }
+    Rectangle { id: flashWhite; anchors.fill: parent; color: "#408B0000"; opacity: 0; z: 80 }
 
     Item {
         id: stampBox

@@ -1,5 +1,18 @@
 # Histórico
 
+## Atualização MAGI 0.1 — 2026-12-12
+
+- Qualidade da recuperação: textos escaláveis sem rasterização intermediária, contornos com amostragem adicional limitada e scanlines mais leves. Prévia Full HD a 30 fps e captura estática em 4K.
+- Recuperação azul agora tem uma única origem na célula sobrevivente do CASPER·3: percorre suas ramificações, cruza as conexões MAGI e só depois alcança os outros núcleos. Removida a dissolução simultânea e independente dos blocos vermelhos.
+- Invasão MAGI redesenhada com ramificações retangulares, bordas pretas grossas, recortes azuis e trilhas de dados, conforme a linguagem dos circuitos invadidos do anime. Removida a textura uniforme de grade fina. Prévia MP4 com captura determinística.
+- Três núcleos MAGI preservados: corrupção da direita para a esquerda por rotas de circuito irregulares e ramificadas, deixando somente uma célula azul intacta no CASPER·3 ao atingir 99%. Barra azul fixa em 1% durante a corrupção; depois, recuperação rápida em 600 ms. Mantida a espera pela prontidão real antes de confirmar 100% e revelar o desktop.
+- Login SEELE substituído por fundo preto e emblema NERV vetorial vermelho no canto superior esquerdo. Cabeçalho decorativo e linhas removidos; campo PASSWORD centralizado e controles reais de sessão/energia mantidos, agora em vermelho NERV.
+- Painel de energia agora alcança o limite superior em todos os canais e muda de verde para vermelho, mantendo o estado crítico por 450 ms antes da segunda cena. Escalas âmbar e geometria inclinada preservadas.
+- Primeira cena da abertura substituída pelo painel ENERGY OBSERVATIONAL DATA, com barras verdes inclinadas ascendentes, segmentos âmbar e escalas diagonais, inspirado em 2:45–2:47 da referência. Segunda cena e sincronização por teclado preservadas; recurso pré-renderizado continua em 30 fps.
+- Cena de falha simplificada para DANGER / ERROR em vermelho e preto, com cortes diretos entre os cartões, conforme o trecho 0:16–0:18 da referência. DANGER inclui selos ALERT brancos nos cantos e inscrições de perigo em japonês. Removidos diagnósticos e painéis auxiliares do alerta.
+- Mantidos o bloqueio inicial de cinco segundos, a recuperação por teclado/clique e o retorno automático após nove segundos. Cartões em cache e máscara CRT estática evitam redesenho contínuo da tela inteira.
+- Exportação da prévia com tempo determinístico e verificação de imagem para evitar quadros vazios durante sobrecarga do sistema.
+
 ## Correções após 0.1 — 2026-12-09
 
 - Waybar oculta temporariamente durante a recuperação MAGI da sessão, sem reiniciar a barra nem interromper a verificação de prontidão. Visibilidade restaurada na conclusão, Escape ou encerramento por sinal.

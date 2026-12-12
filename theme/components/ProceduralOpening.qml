@@ -13,6 +13,14 @@ Rectangle {
     property double started: Date.now()
     property real elapsed: 0
     readonly property bool fieldMode: elapsed % 6400 >= 2900
+    readonly property real energyLevel: {
+        var t=Math.max(0,Math.min(1,(elapsed%6400)/2300))
+        return t*t*(3-2*t)
+    }
+    readonly property real energyCritical: {
+        var t=Math.max(0,Math.min(1,(elapsed%6400-2050)/400))
+        return t*t*(3-2*t)
+    }
     readonly property real fieldConvergence: {
         if (!fieldMode) return 0
         var t = (elapsed % 6400 - 2900) / 3500
@@ -63,52 +71,72 @@ Rectangle {
                     c.strokeStyle=core;c.lineWidth=size;c.stroke()
                 }
                 if (!root.fieldMode) {
-                    // Dark burgundy separators are part of the instrument, not cards.
-                    for (var stripe=0;stripe<5;stripe++) {
-                        var sx=stripe*300
-                        c.fillStyle="#220302";c.fillRect(sx,0,65,h)
-                        c.fillStyle="#2B0503";c.fillRect(sx+12,0,40,h)
-                        c.fillStyle="#170302";c.fillRect(sx+65,0,14,h)
+                    // Energy observation panel, reference 02:45-02:47.
+                    var bottom=936, top=155, plotHeight=bottom-top
+                    var growth=root.energyLevel, critical=root.energyCritical
+                    var finish=Math.max(0,Math.min(1,(root.elapsed%6400-1500)/700))
+                    finish=finish*finish*(3-2*finish)
+                    var skew=.52, step=55
+                    var levels=[.47,.39,.59,.42,.45,.52,.66,.50,.37,.48,.56,.44,
+                                .58,.43,.61,.54,.47,.64,.41,.51,.55,.39,.62,.48,
+                                .57,.42,.51,.63,.46,.58,.44,.55]
+                    c.save();c.beginPath();c.rect(0,top-20,w,plotHeight+25);c.clip()
+                    var green=c.createLinearGradient(0,bottom,0,top)
+                    function heat(r,g,b,rr,gg,bb) {
+                        return Qt.rgba((r+(rr-r)*critical)/255,
+                                       (g+(gg-g)*critical)/255,
+                                       (b+(bb-b)*critical)/255,1)
                     }
-                    function hash(n,seed) {
-                        var v=Math.sin(n*127.1+seed*311.7)*43758.5453
-                        return (v-Math.floor(v))*2-1
-                    }
-                    function noise(x,seed) {
-                        var n=Math.floor(x),f=x-n
-                        f=f*f*(3-2*f)
-                        return hash(n,seed)*(1-f)+hash(n+1,seed)*f
-                    }
-                    for(var channel=0;channel<5;channel++) {
-                        var center=190+channel*300
-                        c.beginPath()
-                        for(var i=0;i<=420;i++) {
-                            var t=i/420,y=t*h,dx
-                            if(channel===3) {
-                                dx=Math.sin(t*18+p*.9)*43+Math.sin(t*32-p*.6)*19
-                            } else {
-                                var seed=channel+17
-                                var burst=Math.exp(-Math.pow((t-((p*.10+channel*.21)%1))/.11,2))
-                                var burst2=Math.exp(-Math.pow((t-((p*.07+channel*.33+.5)%1))/.06,2))
-                                // Coherent broadband noise makes the trace irregular;
-                                // avoid repeated sine packets and triangular comb shapes.
-                                dx=noise(t*17-p*.9,seed)*[14,39,11,0,44][channel]
-                                    +noise(t*87-p*2,seed+20)*5
-                                    +noise(t*45-p*1.4,seed+40)*(burst*58+burst2*34)
+                    green.addColorStop(0,heat(50,175,163,170,5,15))
+                    green.addColorStop(.6,heat(49,180,61,232,12,22))
+                    green.addColorStop(1,heat(198,229,74,255,36,26))
+                    for(var bar=-10;bar<29;bar++) {
+                        var idx=(bar+levels.length)%levels.length
+                        var bx=bar*step
+                        // Retain stepped peaks during the climb, then bring
+                        // every channel to the same upper limit before the cut.
+                        var level=levels[idx]+(1-levels[idx])*finish
+                        var bh=35+growth*(plotHeight-35)*level
+                        var gap=((bar+32)%13===0 || (bar+31)%13===0)
+                        if(gap) {
+                            var count=Math.floor(bh/35)
+                            for(var cell=0;cell<count;cell++) {
+                                var low=bottom-cell*35, high=low-29
+                                c.beginPath();c.moveTo(bx+(bottom-high)*skew,high)
+                                c.lineTo(bx+step-5+(bottom-high)*skew,high)
+                                c.lineTo(bx+step-5+(bottom-low)*skew,low)
+                                c.lineTo(bx+(bottom-low)*skew,low);c.closePath()
+                                c.fillStyle="#FFA000";c.fill()
                             }
-                            if(i===0)c.moveTo(center+dx,y);else c.lineTo(center+dx,y)
+                        } else {
+                            var by=bottom-bh
+                            c.beginPath();c.moveTo(bx+bh*skew,by)
+                            c.lineTo(bx+step+bh*skew,by)
+                            c.lineTo(bx+step,bottom);c.lineTo(bx,bottom);c.closePath()
+                            c.fillStyle=green;c.fill()
                         }
-                        phosphor("#A1E5A3","#173B20",2.6)
                     }
-                    c.beginPath();c.moveTo(112,0);c.lineTo(112,h)
-                    c.strokeStyle="#B96C31";c.lineWidth=3;c.stroke()
-                    for(var tick=0;tick<=72;tick++) {
-                        c.beginPath();c.moveTo(tick%5===0?78:94,tick*15);c.lineTo(112,tick*15)
-                        c.strokeStyle="#A45F2D";c.lineWidth=tick%5===0?2:1;c.stroke()
+                    // Inclined, sparsely dotted scales remain visible on the fill.
+                    for(var column=-8;column<27;column++) {
+                        for(var row=0;row<24;row++) {
+                            var gy=top+row*34
+                            var gx=column*112+(bottom-gy)*skew
+                            c.fillStyle="rgba(255,168,41,.64)"
+                            c.fillRect(gx,gy,9,2)
+                        }
                     }
-                    var sweep=(root.elapsed*.19+270)%h
-                    c.beginPath();c.moveTo(0,sweep);c.lineTo(w,sweep)
-                    phosphor("#CC2B22","#3B0908",2)
+                    c.restore()
+                    for(var dash=0;dash<84;dash++) {
+                        var dx=dash*18
+                        c.beginPath();c.moveTo(dx,top-15);c.lineTo(dx+8,top-30)
+                        c.strokeStyle="#F79D21";c.lineWidth=dash%7===0?4:2;c.stroke()
+                        c.beginPath();c.moveTo(dx,bottom-8);c.lineTo(dx+8,bottom-24)
+                        c.strokeStyle="#F6D797";c.lineWidth=2;c.stroke()
+                        c.fillStyle="#78DB73"
+                        c.fillRect(dx,bottom+14,2,dash%5===0?22:10)
+                    }
+                    c.beginPath();c.moveTo(0,bottom+5);c.lineTo(w,bottom+5)
+                    phosphor("#5CF2A1","#143E28",2)
                 } else {
                     var cy=540+Math.sin(p*.65)*65
                     var cx=720+Math.sin(p*.5)*80
@@ -194,30 +222,36 @@ Rectangle {
                 }
             }
         }
-        Repeater {
-            model: ["AMYGDALA","HIPPOCAMPUS","PARIETAL LOBE","MOTOR CORTEX","VISUAL CORTEX"]
-            delegate: Item {
-                required property string modelData
-                required property int index
-                x: 190+index*300
-                visible: !root.fieldMode
+        Item {
+            anchors.fill: parent
+            visible: !root.fieldMode
+            component Caption: Rectangle {
+                id: caption
+                property string label: ""
+                property real textSize: 36
+                property color accent: "#F99A18"
+                color: "#000000"
+                border.color: accent
+                border.width: 2
+                height: 66
                 Text {
-                    x: 44; y: 285
-                    text: modelData; rotation: -90; transformOrigin: Item.TopLeft
-                    color: "#DE9A4A";font.family: mono.name;font.pixelSize: 28
-                    layer.enabled: true;renderType: Text.NativeRendering
-                }
-                Text {
-                    x: 34; y: 305;text: "+0"+(index+1)
-                    color: "#E1AA5C";font.family: condensed.name;font.pixelSize: 36
-                    layer.enabled: true;renderType: Text.NativeRendering
-                }
-                Text {
-                    x: 34; y: 938;text: "-0"+(index+1)
-                    color: "#C38640";font.family: condensed.name;font.pixelSize: 34
-                    layer.enabled: true;renderType: Text.NativeRendering
+                    anchors.fill: parent;anchors.margins: 5
+                    text: caption.label
+                    color: caption.accent;font.family: condensed.name
+                    font.pixelSize: caption.textSize;fontSizeMode: Text.Fit
+                    minimumPixelSize: 12
+                    horizontalAlignment: Text.AlignHCenter
+                    verticalAlignment: Text.AlignVCenter
+                    layer.enabled: true
                 }
             }
+            Caption { x:18;y:28;width:620;height:100;textSize:65;label:"ENERGY OBSERVATIONAL DATA" }
+            Caption { x:1090;y:27;width:332;height:90;textSize:41;label:root.energyCritical>=1?"ENERGY LIMIT: REACHED":"BLOOD TYPE: ANALYZING";accent:root.energyCritical>=1?"#FF3025":"#F99A18";visible:root.elapsed%6400>2150 }
+            Caption { x:1165;y:177;width:257;height:64;textSize:35;label:"RADIOACTIVITY: NEGATIVE" }
+            Caption { x:1165;y:253;width:257;height:64;textSize:35;label:"RADIANT HEAT: NEGATIVE";visible:root.elapsed%6400>2150 }
+            Caption { x:18;y:984;width:485;height:74;textSize:46;label:"HIGH LEVEL ENERGY FIELD APPROACHING" }
+            Caption { x:518;y:984;width:572;height:74;textSize:44;label:"GENERATING POINT: TERMINAL DOGMA 00" }
+            Caption { x:1105;y:984;width:317;height:74;textSize:47;label:"OBSERVED BY MAGI" }
         }
         Repeater {
             model: 19
@@ -243,6 +277,7 @@ Rectangle {
         }
         Text {
             x: 8;y: 1030
+            visible: root.fieldMode
             text: "PSYCHOGRAPHIC DISPLAY"
             color: "#6B633D";font.family: mono.name;font.pixelSize: 15
             layer.enabled: true

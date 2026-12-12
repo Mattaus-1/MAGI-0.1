@@ -113,7 +113,11 @@ def checks():
         assert pw.property('text')==''
         overlay=find('emergencyOverlay')
         assert find('emergencyPrimaryError').property('text')=='ERROR'
-        assert find('dangerIcon') is not None
+        assert find('emergencyDangerText').property('text')=='DANGER'
+        assert overlay.property('dangerPhase')
+        until(lambda:not overlay.property('dangerPhase'),timeout=2000)
+        assert find('emergencyPrimaryError').property('visible')
+        until(lambda:overlay.property('dangerPhase'),timeout=2000)
         assert overlay.property('locked')
         for key in (Qt.Key.Key_Return, Qt.Key.Key_Tab, Qt.Key.Key_Escape):
             QTest.keyClick(view,key)

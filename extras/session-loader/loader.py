@@ -29,10 +29,10 @@ class Events(QObject):
     failed = pyqtSignal(str)
 
 class BarCover:
-    """Temporarily lower visible Waybar surfaces without restarting their process.
+    """Pair every Waybar visibility toggle with one restore on the same process.
 
-    Waybar's default SIGUSR1 toggles top -> bottom/invisible. The layers remain
-    mapped, so readiness checks still work. Only bars lowered by us are restored.
+    SIGUSR1 can hide the bar without changing its compositor layer. Layer level
+    is therefore not a visibility test when restoring the signals sent by us.
     """
     def __init__(self):
         self.lowered = {}
@@ -67,11 +67,8 @@ class BarCover:
             except ProcessLookupError: pass
 
     def restore(self):
-        levels = {}
-        for level, pid in self.surfaces():
-            levels[pid] = max(level, levels.get(pid, -1))
         for pid, identity in self.lowered.items():
-            if levels.get(pid, 2) >= 2 or self.identity(pid) != identity: continue
+            if self.identity(pid) != identity: continue
             try: os.kill(pid, signal.SIGUSR1)
             except ProcessLookupError: pass
         self.lowered.clear()

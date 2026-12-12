@@ -109,7 +109,7 @@ def check_opening_closed():
         if not splash.property('visible'): break
         QTest.qWait(25)
     assert not splash.property('visible')
-    capture('seele-login.png')
+    capture('nerv-login.png')
     print('Avanço por tecla validado', flush=True)
 opening_input_at = 7000 if '--abertura-gif' in __import__('sys').argv else 6000
 QTimer.singleShot(opening_input_at, continue_opening)
@@ -155,7 +155,7 @@ if '--erro' in __import__('sys').argv:
     QTimer.singleShot(17200, check_escape)
     QTimer.singleShot(23200, app.quit)
 else:
-    QTimer.singleShot(8800, lambda: capture('seele-login.png'))
+    QTimer.singleShot(8800, lambda: capture('nerv-login.png'))
     QTimer.singleShot(9100, app.quit)
 app.exec()
 for name,shot in pending_captures.items():

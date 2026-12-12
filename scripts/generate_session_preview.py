@@ -33,7 +33,9 @@ recorder = QTimer(); recorder.setInterval(100); recorder.timeout.connect(capture
 def check_waiting():
     try:
         assert not finished, 'Desktop exposed before session readiness'
-        assert root.property('percent') == 65
+        assert root.property('percent') == 99
+        assert root.property('progress') == .65
+        assert root.property('balthasarRestored')
         assert view.grabWindow().save(str(output/'carregamento-magi-recuperando.png'))
         root.setProperty('progress',1.0)
         root.setProperty('statusText','SESSÃO PRONTA')

@@ -4,7 +4,11 @@ Tela de preparação após autenticar no SDDM. O mesmo diagrama MAGI aparece dur
 
 ![Animação da recuperação MAGI](../../docs/images/carregamento-magi.gif)
 
+[Prévia Full HD da invasão em MP4, a 30 fps](../../docs/images/carregamento-magi.mp4) e [imagem em 4K](../../docs/images/magi-invasao-4k.png). As trilhas vermelhas têm ramificações retangulares, contornos pretos e recortes azuis. O texto usa renderização escalável, o Canvas recebe amostragem adicional nos contornos e as scanlines são discretas. Para regenerar as prévias, use `python3 scripts/generate_recovery_video.py`.
+
 A corrupção e a limpeza são efeitos visuais, não um diagnóstico de infecção. A porcentagem combina os marcos de preparação da sessão com uma animação de no mínimo 5 segundos no total, incluindo 300 ms mostrando 100%. Se os serviços demorarem, a animação aguarda. Uma falha nunca recebe 100%: fica indicada na tela e no log. Após 25 segundos aparece um aviso de tempo limite; Escape permite revelar o desktop sem declarar sucesso.
+
+A cena mantém os três núcleos originais: BALTHASAR, CASPER e MELCHIOR. A corrupção avança da direita para a esquerda por uma árvore de circuitos ramificados; os caminhos são tomados primeiro e a infecção depois se espalha pelas áreas adjacentes. Ao atingir 99%, apenas uma pequena célula azul permanece intacta na borda esquerda do CASPER·3. A barra e o número principais ficam azuis em 1% durante a corrupção. Depois da pausa, a recuperação nasce nessa célula: a onda azul percorre as ramificações do CASPER, atravessa as conexões MAGI e alcança os demais núcleos. Os blocos vermelhos só se desfazem quando a onda os alcança. A recuperação visual leva 600 ms e a barra sobe rapidamente. Se os serviços ainda não estiverem prontos, a recuperação fica em 99% com indicação de espera. Só confirma 100% e revela o desktop após a prontidão real. A cena e o gerador `InvasionCircuit.js` são compartilhados com os componentes do SDDM.
 
 Este extra foi criado para uma configuração de Hyprland com `swww`, `waybar`, `hypridle`, `swaync`, portal e agente Polkit. Requer Python 3 com PyQt6 Qt Quick. Pré-inicia o Chrome no perfil padrão sem janela e mantém um servidor Kitty para reutilização por `kitty --single-instance`. Isso usa memória em segundo plano e não garante que sites, extensões ou comandos do shell sejam instantâneos.
 
@@ -16,7 +20,7 @@ python3 extras/session-loader/loader.py --preview
 
 ## Integração manual
 
-Copie `Loader.qml`, `loader.py` e o diretório `fonts` para `~/.local/share/magi-session-loader/`. Configure uma única chamada de inicialização na sua sessão, ajustando o formato à sua versão do Hyprland. Para configurações tradicionais:
+Copie `Loader.qml`, `InvasionCircuit.js`, `loader.py` e o diretório `fonts` para `~/.local/share/magi-session-loader/`. Configure uma única chamada de inicialização na sua sessão, ajustando o formato à sua versão do Hyprland. Para configurações tradicionais:
 
 ```ini
 exec-once = /usr/bin/python3 $HOME/.local/share/magi-session-loader/loader.py
@@ -73,6 +77,6 @@ A duração mínima é `minimumDuration: 5000` em `Loader.qml`. Se as verificaç
 
 ## Waybar durante o carregamento
 
-O carregador oculta temporariamente as barras visíveis nos dois monitores usando o comportamento padrão de `SIGUSR1` do Waybar. O processo continua executando e suas superfícies continuam disponíveis para a verificação de prontidão. A visibilidade é restaurada ao concluir, pressionar Escape ou receber SIGTERM/SIGINT. Barras que já estavam ocultas não são alternadas; a restauração confere também a identidade do processo.
+O carregador oculta temporariamente as barras visíveis nos dois monitores usando o comportamento padrão de `SIGUSR1` do Waybar. O processo continua executando e suas superfícies continuam disponíveis para a verificação de prontidão. A visibilidade é restaurada ao concluir, pressionar Escape ou receber SIGTERM/SIGINT. Cada sinal enviado para ocultar recebe um sinal correspondente para restaurar, conferindo a identidade do processo e evitando restauração duplicada. A camada do compositor não é usada como indicador de visibilidade: a Waybar pode ficar oculta sem sair da camada superior.
 
 Isso requer o comportamento padrão de `on-sigusr1` (`toggle`) na configuração do Waybar. A implementação verifica as camadas pelo Hyprland e não altera o arquivo de configuração da barra. Referência: [sinais do Waybar](https://github.com/Alexays/Waybar/blob/master/man/waybar.5.scd.in#signals).

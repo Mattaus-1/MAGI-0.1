@@ -1,16 +1,16 @@
 # MAGI 0.1
 
-Tema para **SDDM com Qt 6**, inspirado nos terminais MAGI / SEELE de Evangelion. Estética Evangelion Amber CRT: preto absoluto, âmbar fosfórico (#FF9900), laranja intenso (#FF6600), tons secundários (#CC7700) e elementos desenhados diretamente em QML.
+Tema para **SDDM com Qt 6**, inspirado nas interfaces NERV / MAGI de Evangelion. Login preto com vermelho escuro (#8B0000), diagramas de diagnóstico em âmbar e recuperação em azul. Geometria angular, tipografia técnica e CRT discreto, com elementos desenhados em QML.
 
-![Login Amber CRT com SEELE e campo de senha](docs/images/seele-login.png)
+![Login preto com símbolo NERV e campo de senha](docs/images/nerv-login.png)
 
 ## Versão 0.1
 
-- Login sem widgets laterais, com símbolo SEELE no centro e formulário mínimo: **PASSWORD**, campo de senha e autenticação por **Enter**, usando a última conta do SDDM (ou a primeira disponível).
-- Emblema SEELE com contornos nítidos em resolução nativa, brilho contido, movimento lento das pupilas e glitch analógico intermitente em âmbar.
+- Login preto, com emblema NERV vermelho no canto superior esquerdo, controles em vermelho escuro (#8B0000) e formulário mínimo: **PASSWORD**, campo de senha e autenticação por **Enter**, usando a última conta do SDDM (ou a primeira disponível).
+- Emblema NERV vetorial, sem o SEELE central, sem cabeçalho decorativo e sem widgets laterais. Controles de sessão e energia preservados no rodapé.
 - Scanlines discretas em textura estática, brilho contido no campo em foco e bordas retas, sem filtros pesados.
-- Abertura em proporção 4:3 com traçados psicográficos irregulares, nomes verticais de canais e contornos de campo, inspirada nos segundos 0:09–0:10 da referência; avança somente ao pressionar uma tecla.
-- Alerta de autenticação com **ERROR ampliado**, ícones vetoriais **DANGER**, faixa de advertência em movimento, os três sistemas MAGI em rejeição e módulos de erro em cascata.
+- Abertura em duas cenas: painel ENERGY OBSERVATIONAL DATA com barras inclinadas que sobem até o limite, passam de verde para vermelho e sustentam o estado crítico antes do corte; depois, contornos de campo que se cruzam e se misturam. Escalas âmbar, fundo preto e composição inspirada na referência. Avança somente ao pressionar uma tecla.
+- Alerta de autenticação alternando cartões vermelhos de tela inteira: **DANGER** sobre faixa preta, selos **ALERT** brancos e inscrições de perigo em japonês; depois **ERROR** preto enquadrado, inspirado em 0:16–0:18 da referência.
 - **5 segundos de bloqueio visual** no alerta; depois é possível tentar novamente. Retorno automático após 9 segundos.
 - Hyprland selecionado por padrão quando `hyprland.desktop` estiver disponível; outras sessões podem ser escolhidas pelo seletor.
 - Recuperação MAGI durante a autenticação e preparação da sessão, com Chrome e terminal pré-carregados em segundo plano (extra Hyprland).
@@ -19,32 +19,42 @@ Tema para **SDDM com Qt 6**, inspirado nos terminais MAGI / SEELE de Evangelion.
 
 O **SDDM** autentica o usuário e inicia a sessão. O Projeto Magi personaliza a interface; o tema não altera o nome da conta nem sua senha.
 
-## Galeria
-
-![Prévia aproximada: pupilas e glitch do SEELE em velocidade real](docs/images/seele-olhos-animados.gif)
+## Galeria atualizada — 12/12/2026
 
 ### Abertura
 
-[Ver a prévia fluida em MP4](docs/images/abertura-fluida.mp4).
+[Prévia da abertura em MP4](docs/images/abertura-fluida.mp4): o painel de energia preenche até o limite e termina vermelho; a segunda cena mantém os campos que se cruzam.
 
-![Abertura com traçados psicográficos](docs/images/seele-abertura.png)
+![Painel de energia no estado crítico](docs/images/energia-critica.png)
 
-![Traçados e campo magnético animados](docs/images/abertura-globo-animado.gif)
+![Abertura animada](docs/images/abertura-globo-animado.gif)
 
 ### Alerta de autenticação
 
-![Alerta com bloqueio inicial de 5 segundos](docs/images/alerta-revisado-bloqueado.png)
+DANGER / ERROR em vermelho e preto, com selos ALERT brancos. Bloqueio inicial de cinco segundos e retorno automático após nove segundos.
 
-![Animação do alerta, bloqueio e liberação para nova tentativa](docs/images/alerta-revisado.gif)
+![DANGER com ALERT branco](docs/images/alerta-revisado-liberado.png)
 
-[Ver o alerta em 4K](docs/images/alerta-revisado-4k.png).
+![Animação DANGER / ERROR](docs/images/alerta-revisado.gif)
 
-As capturas foram geradas em modo de teste, sem credenciais reais. O GIF é uma prévia reduzida; o tema renderiza os elementos na resolução da tela.
+[Imagem do alerta em 4K](docs/images/alerta-revisado-4k.png).
+
+### Invasão e recuperação MAGI
+
+Invasão ramificada da direita para a esquerda. A última célula intacta fica no CASPER·3; a recuperação azul nasce nela e segue pelos circuitos até os três núcleos. A barra permanece azul em 1% durante a corrupção e sobe rapidamente na recuperação. O desktop só é liberado após a prontidão real da sessão.
+
+![Circuitos invadidos](docs/images/magi-invasao.png)
+
+![Invasão e recuperação animadas](docs/images/carregamento-magi.gif)
+
+[Vídeo Full HD a 30 fps](docs/images/carregamento-magi.mp4) · [Imagem em 4K](docs/images/magi-invasao-4k.png) · [Carregador opcional Hyprland](extras/session-loader/README.md).
+
+As prévias são geradas pelo próprio QML, sem credenciais reais. Os GIFs são versões reduzidas; os vídeos MP4 preservam melhor os textos e o movimento.
 
 ## Requisitos
 
 - SDDM **0.21+ com greeter Qt 6**.
-- Qt Quick, Qt Quick Controls Basic, Qt Quick Window e Qt QML WorkerScript.
+- Qt Quick, Qt Quick Controls Basic, Qt Quick Window, Qt QML WorkerScript, QtCore e QtMultimedia.
 - Fontes DejaVu Sans Mono e Noto CJK no sistema. Share Tech Mono e Saira Condensed estão incluídas.
 - Uma sessão instalada, como Hyprland ou GNOME.
 
@@ -98,21 +108,26 @@ A seleção do display manager deve seguir o procedimento da sua distribuição.
 | Arquivo | O que controla |
 | --- | --- |
 | `theme/Main.qml` | Cores, formulário, composição e seleção de sessão |
-| `theme/components/SplashCard.qml` | Abertura, globo de caracteres e avanço por tecla |
-| `theme/components/EmergencyOverlay.qml` | Alerta, `lockDuration` de 5000 ms e `displayDuration` de 9000 ms |
-| `theme/components/BlackArchCode.qml` | Atualização e aparência dos caracteres do BlackArch |
-| `theme/components/WorldGlobe.qml` | Globo terrestre, grade e velocidade de rotação |
-| `theme/components/SeeleEmblem.qml` | Emblema SEELE |
+| `theme/components/SplashCard.qml` | Reprodução da abertura e avanço por tecla |
+| `theme/components/ProceduralOpening.qml` | Painel de energia e curvas de campo |
+| `theme/components/EmergencyOverlay.qml` | DANGER / ERROR, bloqueio de 5000 ms e retorno após 9000 ms |
+| `theme/components/SessionRecovery.qml` | Corrupção e onda azul de recuperação |
+| `theme/components/InvasionCircuit.js` | Ramificações e rotas dos circuitos |
+| `theme/assets/logos/nerv.svg` | Emblema NERV do login |
 
 O carregador opcional de sessão Hyprland está em [extras/session-loader](extras/session-loader/README.md). Ele é separado do SDDM e não é instalado automaticamente.
 
 ## Validação e geração das imagens
 
-Com Python 3, PyQt6 Qt Quick, Qt Test e Pillow disponíveis:
+Com Python 3, PyQt6 Qt Quick, Qt Test, Pillow e FFmpeg disponíveis:
 
 ```bash
 python3 tests/verify_theme.py
-python3 scripts/generate_previews.py --abertura-gif
+python3 tests/verify_startup.py
+python3 tests/verify_energy_opening.py
+python3 tests/verify_multimonitor.py
+python3 scripts/generate_opening_video.py --asset
+python3 scripts/generate_recovery_video.py
 python3 scripts/generate_alert_preview.py --gif
 ```
 
@@ -132,6 +147,6 @@ A atualização instala `qml6-module-qtcore`, necessário para essa sincronizaç
 
 ## Fluidez da abertura
 
-A abertura usa a mesma animação das ondas, pré-renderizada em 1440×1080 a 30 fps, sem áudio. O vídeo repete até uma tecla avançar os dois monitores; seu decodificador é liberado ao entrar no login. Olhos, glitch e autenticação continuam interativos. Os instaladores incluem `qml6-module-qtmultimedia`; se o vídeo não puder ser carregado, o tema usa o renderizador procedural original.
+A abertura usa a mesma animação das ondas, pré-renderizada em 1440×1080 a 30 fps, sem áudio. O vídeo repete até uma tecla avançar os dois monitores; seu decodificador é liberado ao entrar no login. O campo de senha, a seleção de sessão e a autenticação continuam interativos. Os instaladores incluem `qml6-module-qtmultimedia`; se o vídeo não puder ser carregado, o tema usa o renderizador procedural original.
 
 O [relatório de desempenho](docs/performance/README.md) registra o teste do greeter real nos dois monitores. Para regenerar o recurso, use `python3 scripts/generate_opening_video.py --asset` com PyQt6 e FFmpeg. Para verificar imagem, repetição e liberação do vídeo, use `python3 tests/verify_video_opening.py --display` com o módulo QtMultimedia instalado e uma sessão gráfica ativa.

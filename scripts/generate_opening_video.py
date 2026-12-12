@@ -49,6 +49,7 @@ process=subprocess.Popen(['ffmpeg','-v','error','-y','-f','rawvideo','-pixel_for
     '-c:v','libx264','-threads','2','-preset','fast','-crf','17','-pix_fmt','yuv420p',
     '-movflags','+faststart','-an',str(target)],stdin=subprocess.PIPE,stderr=subprocess.PIPE)
 hashes=[]
+poster=None
 try:
     for frame_index in range(round(6.4*fps)):
         elapsed=frame_index*1000/fps
@@ -58,6 +59,7 @@ try:
         QMetaObject.invokeMethod(canvas,'requestPaint')
         app.processEvents();QTest.qWait(16)
         shot=view.grabWindow().scaledToWidth(video_width).convertToFormat(QImage.Format.Format_RGB888)
+        if args.asset and frame_index==0: poster=shot.copy()
         assert shot.bytesPerLine()==video_width*3
         bits=shot.bits();bits.setsize(shot.sizeInBytes());pixels=bytes(bits)
         hashes.append(hashlib.sha256(pixels).digest())
@@ -65,7 +67,11 @@ try:
     process.stdin.close()
     error=process.stderr.read().decode()
     assert process.wait(timeout=30)==0,error
-    assert len(set(hashes))>=len(hashes)*.95,'Duplicate frames in offline capture'
+    # The saturated red energy card intentionally holds for the final 450 ms.
+    allowed_hold=round(.45*fps)+3
+    assert len(set(hashes))>=len(hashes)-allowed_hold,'Unexpected duplicate frames outside the critical hold'
+    if poster is not None:
+        assert poster.save(str(target.with_name('poster.jpg')), 'JPG', 95)
     print('PASSOU:',len(hashes),'quadros,',fps,'fps, 6,4 segundos,',len(set(hashes)),'quadros distintos.')
     print(target)
 finally:
