@@ -96,8 +96,10 @@ class Readiness(unittest.TestCase):
         self.assertEqual(root.property('percent'),99)
         self.assertFalse(finished)
         root.setProperty('failureText','')
-        QTest.qWait(700)
+        QTest.qWait(400)
         self.assertEqual(root.property('percent'),100)
+        self.assertFalse(finished,'Restored blue state must remain visible before completion')
+        QTest.qWait(1200)
         self.assertEqual(len(finished),1)
         view.close()
 
@@ -149,11 +151,11 @@ class Readiness(unittest.TestCase):
         blue=0
         for row in range(27):
             for col in range(72):
-                color=shot.pixelColor(70+col*16+8,165+row*16+8)
+                color=shot.pixelColor(70+col*16+8,165+row*16+6)
                 if 90<=color.red()<=130 and color.blue()>170 and color.green()>140:blue+=1
         self.assertEqual(blue,1,'Exactly one intact blue circuit cell must survive at 99%')
-        survivor=shot.pixelColor(126,557)
-        self.assertGreater(survivor.blue(),survivor.red(),'The surviving cell must be in CASPER')
+        survivor=shot.pixelColor(108,582)
+        self.assertGreater(survivor.blue(),survivor.red(),'The surviving cell must be in the bottom-left final row of CASPER')
         old_survivor=shot.pixelColor(478,221)
         self.assertGreater(old_survivor.red(),old_survivor.blue()*2,'BALTHASAR must be fully infected')
         reset=red_pixels(3280.)
@@ -166,7 +168,7 @@ class Readiness(unittest.TestCase):
             count=0
             for row in range(first_row,last_row+1):
                 for col in range(first_col,last_col+1):
-                    color=shot.pixelColor(70+col*16+8,165+row*16+8)
+                    color=shot.pixelColor(70+col*16+8,165+row*16+6)
                     if 90<=color.red()<=130 and color.blue()>170 and color.green()>140:count+=1
             return count
         self.assertGreater(blue_cells(2,26,11,26),1,'Recovery must grow outward from the CASPER survivor')

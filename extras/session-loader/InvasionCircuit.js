@@ -72,7 +72,7 @@ function build(restoring) {
         }
         var source=seedRow*columns+maxCol
         if(restoring) {
-            var target=[[570,275],[56,392],[720,350]][panel],nearest=1e9
+            var target=[[570,275],[38,424],[720,350]][panel],nearest=1e9
             for(var candidateId=0;candidateId<size;candidateId++)if(valid[candidateId]) {
                 var dx=candidateId%columns*16+8-target[0]
                 var dy=Math.floor(candidateId/columns)*16+8-target[1]

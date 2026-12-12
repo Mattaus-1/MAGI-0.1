@@ -41,13 +41,15 @@ DANGER / ERROR em vermelho e preto, com selos ALERT brancos. Bloqueio inicial de
 
 ### Invasão e recuperação MAGI
 
-Invasão ramificada da direita para a esquerda. A última célula intacta fica no CASPER·3; a recuperação azul nasce nela e segue pelos circuitos até os três núcleos. A barra permanece azul em 1% durante a corrupção e sobe rapidamente na recuperação. O desktop só é liberado após a prontidão real da sessão.
+Invasão ramificada da direita para a esquerda. A última célula intacta fica no canto inferior esquerdo, na última fila do CASPER·3; a recuperação azul nasce nela e segue pelos circuitos até os três núcleos. A barra permanece azul em 1% durante a corrupção e sobe rapidamente na recuperação. O estado azul a 100% permanece por 1,3 segundo antes da conclusão; o desktop só é liberado após a prontidão real da sessão.
 
 ![Circuitos invadidos](docs/images/magi-invasao.png)
 
+![Última célula intacta no canto inferior esquerdo do CASPER·3](docs/images/casper-ultima-fila.png)
+
 ![Invasão e recuperação animadas](docs/images/carregamento-magi.gif)
 
-[Vídeo Full HD a 30 fps](docs/images/carregamento-magi.mp4) · [Imagem em 4K](docs/images/magi-invasao-4k.png) · [Carregador opcional Hyprland](extras/session-loader/README.md).
+[Prévia nova: última fila do CASPER e pausa azul, Full HD a 30 fps](docs/images/carregamento-magi-casper-ultima-fila.mp4) · [Imagem em 4K](docs/images/magi-invasao-4k.png) · [Carregador opcional Hyprland](extras/session-loader/README.md).
 
 As prévias são geradas pelo próprio QML, sem credenciais reais. Os GIFs são versões reduzidas; os vídeos MP4 preservam melhor os textos e o movimento.
 

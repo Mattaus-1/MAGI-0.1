@@ -2,6 +2,10 @@
 
 ## Atualização MAGI 0.1 — 2026-12-12
 
+- Última célula azul alinhada ao canto inferior esquerdo, na última fila do CASPER·3; a onda de recuperação parte desse ponto.
+
+- Estado azul restaurado permanece por 1,3 segundo antes da conclusão, um segundo a mais que a duração anterior.
+
 - Qualidade da recuperação: textos escaláveis sem rasterização intermediária, contornos com amostragem adicional limitada e scanlines mais leves. Prévia Full HD a 30 fps e captura estática em 4K.
 - Recuperação azul agora tem uma única origem na célula sobrevivente do CASPER·3: percorre suas ramificações, cruza as conexões MAGI e só depois alcança os outros núcleos. Removida a dissolução simultânea e independente dos blocos vermelhos.
 - Invasão MAGI redesenhada com ramificações retangulares, bordas pretas grossas, recortes azuis e trilhas de dados, conforme a linguagem dos circuitos invadidos do anime. Removida a textura uniforme de grade fina. Prévia MP4 com captura determinística.

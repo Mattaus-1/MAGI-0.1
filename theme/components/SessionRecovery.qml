@@ -11,6 +11,7 @@ Rectangle {
     property string failureText: ""
     property string statusText: "CONECTANDO SERVIÇOS DA SESSÃO"
     property int minimumDuration: 5000
+    property int completedHoldDuration: 1300
     property real progress: 0
     property real elapsed: 0
     property double started: Date.now()
@@ -47,7 +48,7 @@ Rectangle {
         }
     }
     Timer {
-        id: finishDelay; interval: 300
+        id: finishDelay; interval: root.completedHoldDuration
         onTriggered: {
             root.completionSent = true
             root.recoveryFinished()
@@ -121,7 +122,6 @@ Rectangle {
                     c.globalAlpha=1
                     var infection=root.balthasarCorruption/99
                     function occupied(col,row) {
-                        if(panel===1 && col===3 && row===24)return false
                         if(infection>=1)return true
                         if(col<0 || col>=72 || row<0 || row>=28)return false
                         return infection>=diagram.invasionMaps[panel][row*72+col]
@@ -167,9 +167,9 @@ Rectangle {
                         c.globalAlpha=1
                     }
                     if(panel===1) {
-                        // The last intact circuit cell is at the left end of CASPER.
-                        c.fillStyle="#72B5D8";c.fillRect(48,384,16,16)
-                        c.strokeStyle="#163140";c.lineWidth=1.2;c.strokeRect(48,384,16,16)
+                        // The survivor touches the bottom-left corner, in CASPER's final row.
+                        c.fillStyle="#72B5D8";c.fillRect(30,409,16,16)
+                        c.strokeStyle="#163140";c.lineWidth=1.2;c.strokeRect(30,409,16,16)
                     }
                     c.restore(); outline(pts)
                     c.strokeStyle = "#FF9900"; c.lineWidth = 1.5; c.stroke()

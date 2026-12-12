@@ -59,7 +59,7 @@ QTimer.singleShot(300,lambda:root.setProperty('progress',.25))
 QTimer.singleShot(1200,lambda:root.setProperty('progress',.65))
 QTimer.singleShot(3500,lambda:view.grabWindow().save(str(output/'carregamento-hyprland.png')))
 QTimer.singleShot(6200,check_waiting)
-QTimer.singleShot(7500,verify)
+QTimer.singleShot(8100,verify)
 app.exec()
 if failures: raise AssertionError(failures)
 if frames:
