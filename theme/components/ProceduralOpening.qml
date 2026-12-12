@@ -12,6 +12,9 @@ Rectangle {
     property real fieldPhase: 0
     property double started: Date.now()
     property real elapsed: 0
+    property bool looping: true
+    property bool completionSent: false
+    signal finished()
     readonly property bool fieldMode: elapsed % 6400 >= 2900
     readonly property real energyLevel: {
         var t=Math.max(0,Math.min(1,(elapsed%6400)/2300))
@@ -40,12 +43,17 @@ Rectangle {
     FontLoader { id: mono; source: "../assets/fonts/ShareTechMono-Regular.ttf" }
     FontLoader { id: condensed; source: "../assets/fonts/SairaCondensed-Bold.ttf" }
     Timer {
-        interval: 33; repeat: true; running: root.visible && root.opacity > 0
+        interval: 33; repeat: true; running: root.visible && root.opacity > 0 && !root.completionSent
         onTriggered: {
             root.traceTick++
-            root.elapsed = Date.now() - root.started
+            var next = Date.now() - root.started
+            root.elapsed = root.looping ? next : Math.min(next, 6399)
             root.fieldPhase = root.elapsed * 0.0027
             scope.requestPaint()
+            if (!root.looping && next >= 6400) {
+                root.completionSent = true
+                root.finished()
+            }
         }
     }
     Item {
@@ -288,7 +296,7 @@ Rectangle {
         width: hint.implicitWidth+28;height: 30;color: "#000000"
         Text {
             id: hint;anchors.centerIn: parent
-            text: "PRESSIONE QUALQUER TECLA PARA CONTINUAR"
+            text: "PRESSIONE QUALQUER TECLA PARA PULAR"
             color: "#9B733C";font.family: mono.name;font.pixelSize: Math.max(10,12*root.sf)
             font.letterSpacing: 2;layer.enabled: true
         }

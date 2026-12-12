@@ -5,6 +5,8 @@ Rectangle {
     objectName: "openingSplash"
     anchors.fill: parent
     color: "#000000"
+    property bool autoAdvanceEnabled: typeof magiOpeningAutoAdvance === "undefined" || magiOpeningAutoAdvance
+    property bool advanceSent: false
     readonly property bool forceProcedural: typeof magiProceduralOpening !== "undefined" && magiProceduralOpening
     readonly property bool usingVideo: !forceProcedural && video.status === Loader.Ready && video.item && !video.item.failed
     readonly property bool useFallback: forceProcedural || video.status === Loader.Error || (video.item && video.item.failed)
@@ -25,6 +27,11 @@ Rectangle {
     }
     signal advanceRequested()
     signal dismissed()
+    function requestAdvance() {
+        if (!visible || advanceSent) return
+        advanceSent = true
+        advanceRequested()
+    }
     focus: visible
     Component.onCompleted: Qt.callLater(function() { root.forceActiveFocus() })
     Image {
@@ -42,22 +49,33 @@ Rectangle {
         active: !root.forceProcedural
         source: "OpeningVideo.qml"
         visible: root.mediaReady
-        onLoaded: item.running = Qt.binding(function() { return root.visible && root.opacity > 0 })
+        onLoaded: {
+            item.running = Qt.binding(function() { return root.visible && root.opacity > 0 })
+            item.looping = Qt.binding(function() { return !root.autoAdvanceEnabled })
+            item.finished.connect(root.requestAdvance)
+        }
     }
     Loader {
         id: fallback
         anchors.fill: parent
         active: root.useFallback
         source: "ProceduralOpening.qml"
-        onLoaded: item.advanceRequested.connect(function() { root.advanceRequested() })
+        onLoaded: {
+            item.looping = Qt.binding(function() { return !root.autoAdvanceEnabled })
+            item.advanceRequested.connect(root.requestAdvance)
+            item.finished.connect(root.requestAdvance)
+        }
     }
     MouseArea { anchors.fill: parent; onClicked: root.forceActiveFocus() }
     Keys.onPressed: function(event) {
         event.accepted = true
-        if (!event.isAutoRepeat) root.advanceRequested()
+        if (!event.isAutoRepeat) root.requestAdvance()
     }
     function dismiss() {
-        if (visible && !dismissAnim.running) dismissAnim.start()
+        if (visible && !dismissAnim.running) {
+            advanceSent = true
+            dismissAnim.start()
+        }
     }
     SequentialAnimation {
         id: dismissAnim

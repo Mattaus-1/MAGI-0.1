@@ -37,6 +37,7 @@ view.setResizeMode(QQuickView.ResizeMode.SizeRootObjectToView)
 view.resize(1920, 1080)
 view.rootContext().setContextProperty('magiSyncChannel', 'isolated-'+__import__('uuid').uuid4().hex)
 view.rootContext().setContextProperty('magiProceduralOpening', True)
+view.rootContext().setContextProperty('magiOpeningAutoAdvance', False)
 view.setSource(QUrl.fromLocalFile(str(Path(__file__).resolve().parents[1] / 'theme/Main.qml')))
 if view.status() == QQuickView.Status.Error:
     raise RuntimeError('Falha no carregamento do tema')

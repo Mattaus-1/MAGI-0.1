@@ -9,12 +9,12 @@ Tema para **SDDM com Qt 6**, inspirado nas interfaces NERV / MAGI de Evangelion.
 - Login preto, com emblema NERV vermelho no canto superior esquerdo, controles em vermelho escuro (#8B0000) e formulário mínimo: **PASSWORD**, campo de senha e autenticação por **Enter**, usando a última conta do SDDM (ou a primeira disponível).
 - Emblema NERV vetorial, sem o SEELE central, sem cabeçalho decorativo e sem widgets laterais. Controles de sessão e energia preservados no rodapé.
 - Scanlines discretas em textura estática, brilho contido no campo em foco e bordas retas, sem filtros pesados.
-- Abertura em duas cenas: painel ENERGY OBSERVATIONAL DATA com barras inclinadas que sobem até o limite, passam de verde para vermelho e sustentam o estado crítico antes do corte; depois, contornos de campo que se cruzam e se misturam. Escalas âmbar, fundo preto e composição inspirada na referência. Avança somente ao pressionar uma tecla.
+- Abertura em duas cenas: painel ENERGY OBSERVATIONAL DATA com barras inclinadas que sobem até o limite, passam de verde para vermelho e sustentam o estado crítico antes do corte; depois, contornos de campo que se cruzam e se misturam. Escalas âmbar, fundo preto e composição inspirada na referência. Avança automaticamente para o login ao terminar; uma tecla permite pular a abertura.
 - Alerta de autenticação alternando cartões vermelhos de tela inteira: **DANGER** sobre faixa preta, selos **ALERT** brancos e inscrições de perigo em japonês; depois **ERROR** preto enquadrado, inspirado em 0:16–0:18 da referência.
 - **5 segundos de bloqueio visual** no alerta; depois é possível tentar novamente. Retorno automático após 9 segundos.
 - Hyprland selecionado por padrão quando `hyprland.desktop` estiver disponível; outras sessões podem ser escolhidas pelo seletor.
 - Recuperação MAGI durante a autenticação e preparação da sessão, com Chrome e terminal pré-carregados em segundo plano (extra Hyprland).
-- Abertura sincronizada entre monitores: uma única tecla avança todas as telas; o estado visual da autenticação também é compartilhado.
+- Abertura sincronizada entre monitores: o término automático ou uma tecla avança todas as telas; o estado visual da autenticação também é compartilhado.
 - Animações decorativas pausadas quando encobertas e alerta carregado apenas quando necessário, com liberação ao fechar.
 
 O **SDDM** autentica o usuário e inicia a sessão. O Projeto Magi personaliza a interface; o tema não altera o nome da conta nem sua senha.
@@ -110,7 +110,7 @@ A seleção do display manager deve seguir o procedimento da sua distribuição.
 | Arquivo | O que controla |
 | --- | --- |
 | `theme/Main.qml` | Cores, formulário, composição e seleção de sessão |
-| `theme/components/SplashCard.qml` | Reprodução da abertura e avanço por tecla |
+| `theme/components/SplashCard.qml` | Reprodução da abertura, avanço automático e por tecla |
 | `theme/components/ProceduralOpening.qml` | Painel de energia e curvas de campo |
 | `theme/components/EmergencyOverlay.qml` | DANGER / ERROR, bloqueio de 5000 ms e retorno após 9000 ms |
 | `theme/components/SessionRecovery.qml` | Corrupção e onda azul de recuperação |
@@ -149,6 +149,6 @@ A atualização instala `qml6-module-qtcore`, necessário para essa sincronizaç
 
 ## Fluidez da abertura
 
-A abertura usa a mesma animação das ondas, pré-renderizada em 1440×1080 a 30 fps, sem áudio. O vídeo repete até uma tecla avançar os dois monitores; seu decodificador é liberado ao entrar no login. O campo de senha, a seleção de sessão e a autenticação continuam interativos. Os instaladores incluem `qml6-module-qtmultimedia`; se o vídeo não puder ser carregado, o tema usa o renderizador procedural original.
+A abertura usa a mesma animação das ondas, pré-renderizada em 1440×1080 a 30 fps, sem áudio. O vídeo executa um ciclo de 6,4 segundos e avança automaticamente para o formulário de login nos dois monitores; uma tecla permite pular a abertura; seu decodificador é liberado ao entrar no login. O campo de senha, a seleção de sessão e a autenticação continuam interativos. Os instaladores incluem `qml6-module-qtmultimedia`; se o vídeo não puder ser carregado, o tema usa o renderizador procedural original.
 
-O [relatório de desempenho](docs/performance/README.md) registra o teste do greeter real nos dois monitores. Para regenerar o recurso, use `python3 scripts/generate_opening_video.py --asset` com PyQt6 e FFmpeg. Para verificar imagem, repetição e liberação do vídeo, use `python3 tests/verify_video_opening.py --display` com o módulo QtMultimedia instalado e uma sessão gráfica ativa.
+O [relatório de desempenho](docs/performance/README.md) registra o teste do greeter real nos dois monitores. Para regenerar o recurso, use `python3 scripts/generate_opening_video.py --asset` com PyQt6 e FFmpeg. Para verificar imagem, conclusão automática e liberação do vídeo, use `python3 tests/verify_video_opening.py --display` com o módulo QtMultimedia instalado e uma sessão gráfica ativa.

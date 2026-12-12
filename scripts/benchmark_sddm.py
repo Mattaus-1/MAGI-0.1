@@ -81,7 +81,7 @@ with tempfile.TemporaryDirectory(prefix='magi-sddm-perf-') as temp:
     }''',1)
  main=main.replace('onAdvanceRequested: greeterSync.advanceOpening()', 'onAdvanceRequested: {}')
  main=main.replace('    function tryLogin() {', '    function tryLogin() { return;')
- main=main.replace('        id: splash','        id: splash\n        performanceProbe: perfProbe',1)
+ main=main.replace('        id: splash','        id: splash\n        autoAdvanceEnabled: false\n        performanceProbe: perfProbe',1)
  (theme/'Main.qml').write_text(main)
  splash_path=theme/'components'/('ProceduralOpening.qml' if (theme/'components/ProceduralOpening.qml').exists() else 'SplashCard.qml')
  splash=splash_path.read_text()
@@ -93,7 +93,7 @@ with tempfile.TemporaryDirectory(prefix='magi-sddm-perf-') as temp:
  splash_path.write_text(splash)
  if splash_path.name=='ProceduralOpening.qml':
   wrapper=(theme/'components/SplashCard.qml').read_text().replace('    id: root','    id: root\n    property var performanceProbe: null',1)
-  wrapper=wrapper.replace('        onLoaded: item.advanceRequested.connect', '        onLoaded: { item.performanceProbe=root.performanceProbe; item.advanceRequested.connect').replace('function() { root.advanceRequested() })', 'function() { root.advanceRequested() }) }')
+  wrapper=wrapper.replace('item.advanceRequested.connect(root.requestAdvance)', 'item.performanceProbe=root.performanceProbe; item.advanceRequested.connect(root.requestAdvance)')
   (theme/'components/SplashCard.qml').write_text(wrapper)
  rules=['\n-- MAGI temporary performance rules']
  for m in monitors:

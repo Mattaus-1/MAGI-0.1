@@ -2,6 +2,8 @@
 
 ## Atualização MAGI 0.1 — 2026-12-12
 
+- Abertura agora avança automaticamente para o formulário de login ao terminar o ciclo de 6,4 segundos. Tecla para pular e sincronização entre monitores preservadas; modo procedural também conclui automaticamente.
+
 - Última célula azul alinhada ao canto inferior esquerdo, na última fila do CASPER·3; a onda de recuperação parte desse ponto.
 
 - Estado azul restaurado permanece por 1,3 segundo antes da conclusão, um segundo a mais que a duração anterior.
